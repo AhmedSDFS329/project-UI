@@ -1,9 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Button from '../ui/Button';
 
 export default function RestTimer({ initialSeconds = 60, onComplete }) {
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
   const [isPaused, setIsPaused] = useState(false);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   useEffect(() => {
     setSecondsLeft(initialSeconds);
@@ -13,7 +18,7 @@ export default function RestTimer({ initialSeconds = 60, onComplete }) {
   useEffect(() => {
     if (isPaused) return;
     if (secondsLeft <= 0) {
-      onComplete();
+      onCompleteRef.current();
       return;
     }
 
@@ -22,7 +27,7 @@ export default function RestTimer({ initialSeconds = 60, onComplete }) {
     }, 1000);
 
     return () => clearInterval(id);
-  }, [isPaused, secondsLeft, onComplete]);
+  }, [isPaused, secondsLeft]);
 
   return (
     <div
@@ -38,7 +43,7 @@ export default function RestTimer({ initialSeconds = 60, onComplete }) {
         <Button variant="secondary" onClick={() => setIsPaused((p) => !p)}>
           {isPaused ? 'Resume' : 'Pause'}
         </Button>
-        <Button variant="primary" onClick={onComplete}>
+        <Button variant="primary" onClick={() => onCompleteRef.current()}>
           Skip
         </Button>
       </div>
