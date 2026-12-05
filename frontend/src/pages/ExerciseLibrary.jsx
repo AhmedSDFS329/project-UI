@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import AppLayout from '../components/layout/AppLayout';
 import SearchBar from '../components/exercises/SearchBar';
 import FilterBar from '../components/exercises/FilterBar';
 import ExerciseCard from '../components/exercises/ExerciseCard';
@@ -204,233 +203,231 @@ export default function ExerciseLibrary() {
   };
 
   return (
-    <AppLayout>
-      <div className="space-y-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-white">Exercise Library</h1>
-            <p className="text-sm text-brandMuted" aria-live="polite">
-              Showing {paginatedExercises.length} of {filteredAndSorted.length} exercises
-            </p>
-          </div>
-          <Button variant="primary" onClick={openAddModal}>
-            + Add Exercise
-          </Button>
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-white">Exercise Library</h1>
+          <p className="text-sm text-brandMuted" aria-live="polite">
+            Showing {paginatedExercises.length} of {filteredAndSorted.length} exercises
+          </p>
         </div>
+        <Button variant="primary" onClick={openAddModal}>
+          + Add Exercise
+        </Button>
+      </div>
 
-        <SearchBar value={searchQuery} onChange={handleSearchChange} />
+      <SearchBar value={searchQuery} onChange={handleSearchChange} />
 
-        <FilterBar
-          filters={filters}
-          onFilterChange={handleFilterChange}
-          sortBy={sortBy}
-          onSortChange={setSortBy}
-          onClearFilters={handleClearFilters}
-          hasActiveFilters={hasActiveFilters}
-        />
+      <FilterBar
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
+        onClearFilters={handleClearFilters}
+        hasActiveFilters={hasActiveFilters}
+      />
 
-        {paginatedExercises.length === 0 ? (
-          searchQuery.trim() ? (
-            <EmptyState
-              icon="🔎"
-              title="Empty search"
-              description={`No results for '${searchQuery.trim()}'`}
-              actionLabel="Clear Search"
-              onAction={() => handleSearchChange('')}
-            />
-          ) : (
-            <EmptyState
-              icon="🎛️"
-              title="No filter matches"
-              description="No exercises match the currently applied filters."
-              badges={activeFilterBadges}
-              actionLabel="Clear Filters"
-              onAction={handleClearFilters}
-            />
-          )
+      {paginatedExercises.length === 0 ? (
+        searchQuery.trim() ? (
+          <EmptyState
+            icon="🔎"
+            title="Empty search"
+            description={`No results for '${searchQuery.trim()}'`}
+            actionLabel="Clear Search"
+            onAction={() => handleSearchChange('')}
+          />
         ) : (
-          <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {paginatedExercises.map((exercise) => (
-                <ExerciseCard
-                  key={exercise.id}
-                  exercise={exercise}
-                  onEdit={openEditModal}
-                  onDelete={setDeleteTarget}
-                />
-              ))}
-            </div>
-
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-slate-700 pt-4">
-                <Button
-                  variant="secondary"
-                  disabled={safePage === 1}
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                >
-                  Previous
-                </Button>
-                <span className="text-sm text-brandMuted">
-                  Page <strong className="text-white">{safePage}</strong> of{' '}
-                  <strong className="text-white">{totalPages}</strong>
-                </span>
-                <Button
-                  variant="secondary"
-                  disabled={safePage === totalPages}
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                >
-                  Next
-                </Button>
-              </div>
-            )}
-          </>
-        )}
-
-        <Modal
-          open={isFormOpen}
-          title={editingExercise ? 'Edit Custom Exercise' : 'Add Custom Exercise'}
-          onClose={() => setIsFormOpen(false)}
-          onConfirm={handleSaveExercise}
-          confirmLabel={editingExercise ? 'Save Changes' : 'Create Exercise'}
-          cancelLabel="Cancel"
-        >
-          <div className="space-y-4">
-            <Input
-              id="ex-name"
-              label="Exercise Name *"
-              value={formData.name}
-              error={formErrors.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="e.g., Cable Flyes"
-            />
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="ex-muscle" className="mb-1 block text-xs font-medium text-brandMuted">
-                  Muscle
-                </label>
-                <select
-                  id="ex-muscle"
-                  value={formData.muscle}
-                  onChange={(e) => setFormData({ ...formData, muscle: e.target.value })}
-                  className="w-full rounded-xl border border-slate-700 bg-brandBg px-3 py-2 text-sm text-white"
-                >
-                  {['Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core'].map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="ex-equipment" className="mb-1 block text-xs font-medium text-brandMuted">
-                  Equipment
-                </label>
-                <select
-                  id="ex-equipment"
-                  value={formData.equipment}
-                  onChange={(e) => setFormData({ ...formData, equipment: e.target.value })}
-                  className="w-full rounded-xl border border-slate-700 bg-brandBg px-3 py-2 text-sm text-white"
-                >
-                  {['Bodyweight', 'Dumbbells', 'Barbell', 'Machine', 'Resistance Bands'].map((eq) => (
-                    <option key={eq} value={eq}>
-                      {eq}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <label htmlFor="ex-difficulty" className="mb-1 block text-xs font-medium text-brandMuted">
-                  Difficulty
-                </label>
-                <select
-                  id="ex-difficulty"
-                  value={formData.difficulty}
-                  onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
-                  className="w-full rounded-xl border border-slate-700 bg-brandBg px-3 py-2 text-sm text-white"
-                >
-                  {['Beginner', 'Intermediate', 'Advanced'].map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="ex-type" className="mb-1 block text-xs font-medium text-brandMuted">
-                  Type
-                </label>
-                <select
-                  id="ex-type"
-                  value={formData.type}
-                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                  className="w-full rounded-xl border border-slate-700 bg-brandBg px-3 py-2 text-sm text-white"
-                >
-                  {['strength', 'cardio', 'flexibility'].map((t) => (
-                    <option key={t} value={t}>
-                      {t.charAt(0).toUpperCase() + t.slice(1)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <Input
-                id="ex-emoji"
-                label="Emoji"
-                value={formData.emoji}
-                onChange={(e) => setFormData({ ...formData, emoji: e.target.value })}
+          <EmptyState
+            icon="🎛️"
+            title="No filter matches"
+            description="No exercises match the currently applied filters."
+            badges={activeFilterBadges}
+            actionLabel="Clear Filters"
+            onAction={handleClearFilters}
+          />
+        )
+      ) : (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {paginatedExercises.map((exercise) => (
+              <ExerciseCard
+                key={exercise.id}
+                exercise={exercise}
+                onEdit={openEditModal}
+                onDelete={setDeleteTarget}
               />
+            ))}
+          </div>
+
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between border-t border-slate-700 pt-4">
+              <Button
+                variant="secondary"
+                disabled={safePage === 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </Button>
+              <span className="text-sm text-brandMuted">
+                Page <strong className="text-white">{safePage}</strong> of{' '}
+                <strong className="text-white">{totalPages}</strong>
+              </span>
+              <Button
+                variant="secondary"
+                disabled={safePage === totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              >
+                Next
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+
+      <Modal
+        open={isFormOpen}
+        title={editingExercise ? 'Edit Custom Exercise' : 'Add Custom Exercise'}
+        onClose={() => setIsFormOpen(false)}
+        onConfirm={handleSaveExercise}
+        confirmLabel={editingExercise ? 'Save Changes' : 'Create Exercise'}
+        cancelLabel="Cancel"
+      >
+        <div className="space-y-4">
+          <Input
+            id="ex-name"
+            label="Exercise Name *"
+            value={formData.name}
+            error={formErrors.name}
+            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            placeholder="e.g., Cable Flyes"
+          />
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="ex-muscle" className="mb-1 block text-xs font-medium text-brandMuted">
+                Muscle
+              </label>
+              <select
+                id="ex-muscle"
+                value={formData.muscle}
+                onChange={(e) => setFormData({ ...formData, muscle: e.target.value })}
+                className="w-full rounded-xl border border-slate-700 bg-brandBg px-3 py-2 text-sm text-white"
+              >
+                {['Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core'].map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
-              <label htmlFor="ex-desc" className="mb-1 block text-xs font-medium text-brandMuted">
-                Description *
+              <label htmlFor="ex-equipment" className="mb-1 block text-xs font-medium text-brandMuted">
+                Equipment
               </label>
-              <textarea
-                id="ex-desc"
-                rows={2}
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full rounded-xl border border-slate-700 bg-brandBg p-2.5 text-sm text-white focus:border-brandAccent focus:outline-none"
-                placeholder="Describe the exercise movement..."
-              />
-              {formErrors.description && (
-                <p role="alert" className="mt-1 text-xs text-red-400">
-                  {formErrors.description}
-                </p>
-              )}
+              <select
+                id="ex-equipment"
+                value={formData.equipment}
+                onChange={(e) => setFormData({ ...formData, equipment: e.target.value })}
+                className="w-full rounded-xl border border-slate-700 bg-brandBg px-3 py-2 text-sm text-white"
+              >
+                {['Bodyweight', 'Dumbbells', 'Barbell', 'Machine', 'Resistance Bands'].map((eq) => (
+                  <option key={eq} value={eq}>
+                    {eq}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label htmlFor="ex-difficulty" className="mb-1 block text-xs font-medium text-brandMuted">
+                Difficulty
+              </label>
+              <select
+                id="ex-difficulty"
+                value={formData.difficulty}
+                onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
+                className="w-full rounded-xl border border-slate-700 bg-brandBg px-3 py-2 text-sm text-white"
+              >
+                {['Beginner', 'Intermediate', 'Advanced'].map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="ex-type" className="mb-1 block text-xs font-medium text-brandMuted">
+                Type
+              </label>
+              <select
+                id="ex-type"
+                value={formData.type}
+                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                className="w-full rounded-xl border border-slate-700 bg-brandBg px-3 py-2 text-sm text-white"
+              >
+                {['strength', 'cardio', 'flexibility'].map((t) => (
+                  <option key={t} value={t}>
+                    {t.charAt(0).toUpperCase() + t.slice(1)}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <Input
-              id="ex-targets"
-              label="Target Muscles (comma separated)"
-              value={formData.targetsText}
-              onChange={(e) => setFormData({ ...formData, targetsText: e.target.value })}
-              placeholder="e.g., Pectorals, Triceps"
+              id="ex-emoji"
+              label="Emoji"
+              value={formData.emoji}
+              onChange={(e) => setFormData({ ...formData, emoji: e.target.value })}
             />
           </div>
-        </Modal>
 
-        <Modal
-          open={Boolean(deleteTarget)}
-          title="Delete Exercise"
-          danger
-          onClose={() => setDeleteTarget(null)}
-          onConfirm={confirmDelete}
-          confirmLabel="Delete"
-          cancelLabel="Cancel"
-        >
-          <p className="text-sm text-brandMuted">
-            Are you sure you want to delete{' '}
-            <strong className="text-white">{deleteTarget?.name}</strong>? This action cannot be undone.
-          </p>
-        </Modal>
-      </div>
-    </AppLayout>
+          <div>
+            <label htmlFor="ex-desc" className="mb-1 block text-xs font-medium text-brandMuted">
+              Description *
+            </label>
+            <textarea
+              id="ex-desc"
+              rows={2}
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              className="w-full rounded-xl border border-slate-700 bg-brandBg p-2.5 text-sm text-white focus:border-brandAccent focus:outline-none"
+              placeholder="Describe the exercise movement..."
+            />
+            {formErrors.description && (
+              <p role="alert" className="mt-1 text-xs text-red-400">
+                {formErrors.description}
+              </p>
+            )}
+          </div>
+
+          <Input
+            id="ex-targets"
+            label="Target Muscles (comma separated)"
+            value={formData.targetsText}
+            onChange={(e) => setFormData({ ...formData, targetsText: e.target.value })}
+            placeholder="e.g., Pectorals, Triceps"
+          />
+        </div>
+      </Modal>
+
+      <Modal
+        open={Boolean(deleteTarget)}
+        title="Delete Exercise"
+        danger
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+      >
+        <p className="text-sm text-brandMuted">
+          Are you sure you want to delete{' '}
+          <strong className="text-white">{deleteTarget?.name}</strong>? This action cannot be undone.
+        </p>
+      </Modal>
+    </div>
   );
 }
