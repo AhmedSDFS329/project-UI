@@ -5,17 +5,8 @@
     "muscle": "Chest",
     "equipment": "Bodyweight",
     "difficulty": "Beginner",
-    "type": "strength",
     "emoji": "💪",
-    "description": "Classic upper-body push exercise targeting chest, shoulders, and triceps.",
-    "targets": ["Pectoralis Major", "Anterior Deltoids", "Triceps"],
-    "steps": [
-      { "title": "Plank Setup", "text": "Place hands slightly wider than shoulder-width apart with body in a straight line." },
-      { "title": "Lower Chest", "text": "Bend elbows to lower your chest until just above the floor." },
-      { "title": "Push Up", "text": "Press firmly through your palms to return to the starting plank position." }
-    ],
-    "safetyTips": ["Keep your core braced and glutes squeezed.", "Keep elbows at a 45-degree angle from your torso."],
-    "mistakes": ["Letting the lower back sag.", "Flaring elbows straight out to the sides."]
+    "description": "Classic upper-body push exercise targeting chest, shoulders, and triceps."
   },
   {
     "id": 2,
@@ -23,17 +14,8 @@
     "muscle": "Chest",
     "equipment": "Barbell",
     "difficulty": "Intermediate",
-    "type": "strength",
     "emoji": "🏋️",
-    "description": "Compound barbell press for building overall chest strength and mass.",
-    "targets": ["Pectoralis Major", "Anterior Deltoids", "Triceps"],
-    "steps": [
-      { "title": "Grip Bar", "text": "Lie flat on the bench and grip the barbell slightly wider than shoulder-width." },
-      { "title": "Lower Bar", "text": "Unrack and lower the bar with control to your mid-chest." },
-      { "title": "Press Up", "text": "Drive the barbell back up until elbows are locked out." }
-    ],
-    "safetyTips": ["Keep feet planted flat on the floor.", "Retract shoulder blades against the bench."],
-    "mistakes": ["Bouncing the barbell off the chest.", "Lifting hips off the bench during the press."]
+    "description": "Compound barbell press for building overall chest strength and mass."
   },
   {
     "id": 3,
@@ -41,17 +23,8 @@
     "muscle": "Chest",
     "equipment": "Dumbbells",
     "difficulty": "Intermediate",
-    "type": "strength",
     "emoji": "🏋️",
-    "description": "Targets the upper pectorals and front deltoids using an inclined bench.",
-    "targets": ["Upper Pectorals", "Anterior Deltoids", "Triceps"],
-    "steps": [
-      { "title": "Setup", "text": "Set the bench to a 30-45 degree incline and sit back with a dumbbell in each hand." },
-      { "title": "Press", "text": "Push the dumbbells upward until your arms are extended above your upper chest." },
-      { "title": "Lower", "text": "Slowly lower the weights back to chest level with control." }
-    ],
-    "safetyTips": ["Keep your feet flat on the floor.", "Do not flare your elbows out completely."],
-    "mistakes": ["Setting the bench angle too steep.", "Bouncing the weights at the bottom."]
+    "description": "Targets the upper pectorals and front deltoids using an inclined bench."
   },
   {
     "id": 4,
@@ -59,17 +32,8 @@
     "muscle": "Chest",
     "equipment": "Machine",
     "difficulty": "Beginner",
-    "type": "strength",
     "emoji": "🦋",
-    "description": "Isolation movement keeping constant tension across the inner chest.",
-    "targets": ["Pectoralis Major", "Anterior Deltoids"],
-    "steps": [
-      { "title": "Stance", "text": "Stand in the center of a cable crossover machine with one foot slightly forward." },
-      { "title": "Bring Together", "text": "With a slight bend in your elbows, bring the handles together in front of your chest." },
-      { "title": "Return", "text": "Slowly open your arms back out until you feel a stretch across your chest." }
-    ],
-    "safetyTips": ["Maintain a fixed slight bend in your elbows.", "Control the weight on the way back."],
-    "mistakes": ["Turning the movement into a press by bending elbows too much.", "Leaning excessively forward."]
+    "description": "Isolation movement keeping constant tension across the inner chest."
   },
   {
     "id": 5,
@@ -77,17 +41,8 @@
     "muscle": "Back",
     "equipment": "Bodyweight",
     "difficulty": "Advanced",
-    "type": "strength",
     "emoji": "🧗",
-    "description": "Bodyweight vertical pull that develops lat width and grip strength.",
-    "targets": ["Latissimus Dorsi", "Biceps", "Rhomboids"],
-    "steps": [
-      { "title": "Grip", "text": "Grab the pull-up bar with an overhand grip slightly wider than shoulder-width." },
-      { "title": "Pull", "text": "Pull your chest toward the bar by driving your elbows down." },
-      { "title": "Lower", "text": "Lower yourself all the way down until your arms are fully extended." }
-    ],
-    "safetyTips": ["Engage your core to prevent swinging.", "Keep shoulders depressed away from ears."],
-    "mistakes": ["Using momentum or kipping.", "Not completing the full range of motion."]
+    "description": "Bodyweight vertical pull that develops lat width and grip strength."
   },
   {
     "id": 6,
@@ -95,17 +50,8 @@
     "muscle": "Back",
     "equipment": "Barbell",
     "difficulty": "Intermediate",
-    "type": "strength",
     "emoji": "🚣",
-    "description": "Compound horizontal row building mid-back thickness and rear delts.",
-    "targets": ["Rhomboids", "Latissimus Dorsi", "Posterior Deltoids"],
-    "steps": [
-      { "title": "Hinge", "text": "Hold the barbell with an overhand grip, hinge at the hips, and keep your back flat." },
-      { "title": "Row", "text": "Pull the barbell toward your lower ribcage while squeezing your shoulder blades." },
-      { "title": "Lower", "text": "Lower the barbell with control until arms are fully extended." }
-    ],
-    "safetyTips": ["Keep your spine neutral and core braced.", "Avoid jerking the weight upward."],
-    "mistakes": ["Rounding the lower back.", "Standing too upright during the row."]
+    "description": "Compound horizontal row building mid-back thickness and rear delts."
   },
   {
     "id": 7,
@@ -113,17 +59,8 @@
     "muscle": "Back",
     "equipment": "Dumbbells",
     "difficulty": "Beginner",
-    "type": "strength",
     "emoji": "💪",
-    "description": "Unilateral rowing exercise to fix muscle imbalances in the upper back.",
-    "targets": ["Latissimus Dorsi", "Rhomboids", "Biceps"],
-    "steps": [
-      { "title": "Support", "text": "Place one knee and hand on a flat bench while holding a dumbbell in the opposite hand." },
-      { "title": "Pull", "text": "Pull the dumbbell toward your hip by driving your elbow straight back." },
-      { "title": "Lower", "text": "Lower the dumbbell slowly to the starting position." }
-    ],
-    "safetyTips": ["Keep your torso parallel to the bench.", "Avoid rotating your shoulders excessively."],
-    "mistakes": ["Using torso momentum to swing the dumbbell.", "Pulling the weight toward the chest instead of the hip."]
+    "description": "Unilateral rowing exercise to fix muscle imbalances in the upper back."
   },
   {
     "id": 8,
@@ -131,19 +68,151 @@
     "muscle": "Back",
     "equipment": "Machine",
     "difficulty": "Beginner",
-    "type": "strength",
     "emoji": "🔽",
-    "description": "Cable pulldown machine movement targeting the latissimus dorsi.",
-    "targets": ["Latissimus Dorsi", "Biceps", "Teres Major"],
-    "steps": [
-      { "title": "Grip", "text": "Sit securely under the thigh pad and grip the wide bar outside shoulder width." },
-      { "title": "Pull Down", "text": "Pull the bar down to your upper chest while leaning back slightly." },
-      { "title": "Return", "text": "Extend your arms slowly back up to full stretch." }
-    ],
-    "safetyTips": ["Keep your chest lifted throughout the pull.", "Control the weight stack on the return."],
-    "mistakes": ["Pulling the bar behind the neck.", "Swinging backward aggressively."]
+    "description": "Cable pulldown machine movement targeting the latissimus dorsi."
   },
   {
     "id": 9,
     "name": "Bodyweight Squats",
-    "muscle": "
+    "muscle": "Legs",
+    "equipment": "Bodyweight",
+    "difficulty": "Beginner",
+    "emoji": "🦵",
+    "description": "Foundational lower-body squat movement for quads, glutes, and mobility."
+  },
+  {
+    "id": 10,
+    "name": "Barbell Back Squat",
+    "muscle": "Legs",
+    "equipment": "Barbell",
+    "difficulty": "Advanced",
+    "emoji": "🏋️",
+    "description": "Heavy compound lower-body exercise building total leg strength."
+  },
+  {
+    "id": 11,
+    "name": "Dumbbell Lunges",
+    "muscle": "Legs",
+    "equipment": "Dumbbells",
+    "difficulty": "Intermediate",
+    "emoji": "🚶",
+    "description": "Unilateral leg exercise improving balance, glute activation, and quad strength."
+  },
+  {
+    "id": 12,
+    "name": "Leg Press",
+    "muscle": "Legs",
+    "equipment": "Machine",
+    "difficulty": "Beginner",
+    "emoji": "🦿",
+    "description": "Guided machine press targeting quadriceps and glutes safely."
+  },
+  {
+    "id": 13,
+    "name": "Overhead Barbell Press",
+    "muscle": "Shoulders",
+    "equipment": "Barbell",
+    "difficulty": "Intermediate",
+    "emoji": "🙆",
+    "description": "Standing vertical press developing anterior and medial deltoid strength."
+  },
+  {
+    "id": 14,
+    "name": "Dumbbell Lateral Raises",
+    "muscle": "Shoulders",
+    "equipment": "Dumbbells",
+    "difficulty": "Beginner",
+    "emoji": "🦅",
+    "description": "Isolates the side deltoids to build broader shoulder width."
+  },
+  {
+    "id": 15,
+    "name": "Pike Push-Ups",
+    "muscle": "Shoulders",
+    "equipment": "Bodyweight",
+    "difficulty": "Intermediate",
+    "emoji": "🤸",
+    "description": "Bodyweight vertical pressing progression targeting the shoulders."
+  },
+  {
+    "id": 16,
+    "name": "Band Face Pulls",
+    "muscle": "Shoulders",
+    "equipment": "Resistance Bands",
+    "difficulty": "Beginner",
+    "emoji": "🎗️",
+    "description": "Rear delt and rotator cuff exercise that improves shoulder posture."
+  },
+  {
+    "id": 17,
+    "name": "Dumbbell Bicep Curls",
+    "muscle": "Arms",
+    "equipment": "Dumbbells",
+    "difficulty": "Beginner",
+    "emoji": "💪",
+    "description": "Classic isolation exercise for building bicep peak and arm strength."
+  },
+  {
+    "id": 18,
+    "name": "Tricep Rope Pushdown",
+    "muscle": "Arms",
+    "equipment": "Machine",
+    "difficulty": "Beginner",
+    "emoji": "🪢",
+    "description": "Cable isolation movement targeting all three heads of the triceps."
+  },
+  {
+    "id": 19,
+    "name": "Close-Grip Barbell Press",
+    "muscle": "Arms",
+    "equipment": "Barbell",
+    "difficulty": "Intermediate",
+    "emoji": "🏋️",
+    "description": "Compound pressing variation placing heavy emphasis on the triceps."
+  },
+  {
+    "id": 20,
+    "name": "Bench Tricep Dips",
+    "muscle": "Arms",
+    "equipment": "Bodyweight",
+    "difficulty": "Beginner",
+    "emoji": "🪑",
+    "description": "Bodyweight triceps exercise performed using a flat bench or sturdy platform."
+  },
+  {
+    "id": 21,
+    "name": "Forearm Plank",
+    "muscle": "Core",
+    "equipment": "Bodyweight",
+    "difficulty": "Beginner",
+    "emoji": "🧘",
+    "description": "Isometric core stability hold strengthening deep abdominal muscles."
+  },
+  {
+    "id": 22,
+    "name": "Hanging Leg Raises",
+    "muscle": "Core",
+    "equipment": "Bodyweight",
+    "difficulty": "Advanced",
+    "emoji": "🔥",
+    "description": "Challenging lower-ab and hip flexor movement performed on a pull-up bar."
+  },
+  {
+    "id": 23,
+    "name": "Dumbbell Russian Twists",
+    "muscle": "Core",
+    "equipment": "Dumbbells",
+    "difficulty": "Intermediate",
+    "emoji": "🌪️",
+    "description": "Rotational core exercise targeting the obliques and transverse abdominis."
+  },
+  {
+    "id": 24,
+    "name": "Cable Woodchoppers",
+    "muscle": "Core",
+    "equipment": "Machine",
+    "difficulty": "Intermediate",
+    "emoji": "🪓",
+    "description": "Diagonal rotational movement building functional core power."
+  }
+]
