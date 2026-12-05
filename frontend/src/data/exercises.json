@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1, "name": "Push-Up", "muscle": "Chest", "equipment": "Bodyweight", "difficulty": "Beginner", "type": "strength", "emoji": "💪",
+    "description": "A bodyweight exercise that develops chest, shoulder, triceps, and core strength.",
+    "targets": ["Chest", "Triceps", "Shoulders", "Core"],
+    "steps": [
+      { "title": "Starting Position", "text": "Place your hands slightly wider than shoulder-width apart. Extend your legs and keep your body straight." },
+      { "title": "Lower Your Body", "text": "Bend your elbows and lower your chest toward the floor while keeping your core engaged." },
+      { "title": "Push Back Up", "text": "Push through your hands until your arms return to the starting position without locking your elbows." },
+      { "title": "Repeat With Control", "text": "Maintain a steady pace and breathe throughout each repetition." }
+    ],
+    "safetyTips": ["Keep your back and hips aligned.", "Move slowly and maintain control.", "Breathe naturally during each repetition.", "Stop if you feel sharp or unusual pain."],
+    "mistakes": ["Allowing the hips to sag.", "Moving too quickly.", "Flaring the elbows excessively.", "Not maintaining a controlled movement."]
+  },
+  {
+    "id": 2, "name": "Dumbbell Bench Press", "muscle": "Chest", "equipment": "Dumbbells", "difficulty": "Intermediate", "type": "strength", "emoji": "🏋️",
+    "description": "Press with a full range of motion to develop your chest.",
+    "targets": ["Chest", "Triceps", "Shoulders"],
+    "steps": [
+      { "title": "Set Up", "text": "Lie on a bench with a dumbbell in each hand at chest level." },
+      { "title": "Press", "text": "Push the dumbbells up until your arms are extended above your chest." },
+      { "title": "Lower", "text": "Lower the weights slowly back to chest level." }
+    ],
+    "safetyTips": ["Use a weight you can control.", "Keep your feet flat on the floor."],
+    "mistakes": ["Bouncing the weights off the chest.", "Arching the lower back excessively."]
+  },
+  {
+    "id": 3, "name": "Squat", "muscle": "Legs", "equipment": "Bodyweight", "difficulty": "Beginner", "type": "strength", "emoji": "🦵",
+    "description": "A foundational movement for leg strength and stability.",
+    "targets": ["Quadriceps", "Glutes", "Hamstrings", "Core"],
+    "steps": [
+      { "title": "Stand Tall", "text": "Place your feet shoulder-width apart with toes slightly out." },
+      { "title": "Sit Back", "text": "Push your hips back and bend your knees as if sitting into a chair." },
+      { "title": "Stand Up", "text": "Drive through your heels to return to standing." }
+    ],
+    "safetyTips": ["Keep your chest up.", "Keep your knees in line with your toes."],
+    "mistakes": ["Letting the knees cave inward.", "Lifting the heels off the floor."]
+  },
+  {
+    "id": 4, "name": "Deadlift", "muscle": "Back", "equipment": "Barbell", "difficulty": "Advanced", "type": "strength", "emoji": "🏋️",
+    "description": "Train your posterior chain with a powerful hip-hinge movement.",
+    "targets": ["Back", "Glutes", "Hamstrings", "Core"],
+    "steps": [
+      { "title": "Set Up", "text": "Stand with the bar over mid-foot and grip it just outside your legs." },
+      { "title": "Lift", "text": "Keep your back flat and drive through your legs to stand up." },
+      { "title": "Lower", "text": "Hinge at the hips and return the bar to the floor with control." }
+    ],
+    "safetyTips": ["Keep the bar close to your body.", "Start light and focus on form."],
+    "mistakes": ["Rounding the lower back.", "Jerking the bar off the floor."]
+  },
+  {
+    "id": 5, "name": "Plank", "muscle": "Core", "equipment": "Bodyweight", "difficulty": "Beginner", "type": "strength", "emoji": "🧘",
+    "description": "Develop core endurance while maintaining a neutral spine.",
+    "targets": ["Core", "Shoulders", "Glutes"],
+    "steps": [
+      { "title": "Get Into Position", "text": "Rest on your forearms with elbows under your shoulders." },
+      { "title": "Hold", "text": "Keep your body in a straight line from head to heels." }
+    ],
+    "safetyTips": ["Squeeze your glutes and abs.", "Stop if your lower back hurts."],
+    "mistakes": ["Letting the hips sag or rise.", "Holding your breath."]
+  },
+  {
+    "id": 6, "name": "Pull-Up", "muscle": "Back", "equipment": "Bodyweight", "difficulty": "Intermediate", "type": "strength", "emoji": "💪",
+    "description": "Strengthen your back and arms with a vertical pull.",
+    "targets": ["Back", "Biceps", "Shoulders"],
+    "steps": [
+      { "title": "Grip", "text": "Hang from a bar with hands slightly wider than shoulder-width." },
+      { "title": "Pull", "text": "Pull your chest toward the bar by driving your elbows down." },
+      { "title": "Lower", "text": "Lower yourself slowly until your arms are straight." }
+    ],
+    "safetyTips": ["Avoid swinging.", "Use a band for assistance if needed."],
+    "mistakes": ["Using momentum.", "Not lowering fully."]
+  },
+  {
+    "id": 7, "name": "Dumbbell Shoulder Press", "muscle": "Shoulders", "equipment": "Dumbbells", "difficulty": "Intermediate", "type": "strength", "emoji": "🏋️",
+    "description": "Build shoulder strength with a controlled overhead press.",
+    "targets": ["Shoulders", "Triceps", "Core"],
+    "steps": [
+      { "title": "Start", "text": "Hold dumbbells at shoulder height with palms facing forward." },
+      { "title": "Press", "text": "Push the weights overhead until your arms are extended." },
+      { "title": "Lower", "text": "Bring the dumbbells back to shoulder height slowly." }
+    ],
+    "safetyTips": ["Keep your core tight.", "Do not arch your back."],
+    "mistakes": ["Flaring the elbows too wide.", "Using too much weight."]
+  },
+  {
+    "id": 8, "name": "Barbell Row", "muscle": "Back", "equipment": "Barbell", "difficulty": "Intermediate", "type": "strength", "emoji": "💪",
+    "description": "Develop back strength with a controlled horizontal pull.",
+    "targets": ["Back", "Biceps", "Core"],
+    "steps": [
+      { "title": "Hinge", "text": "Bend at the hips with a flat back, holding the barbell below your knees." },
+      { "title": "Row", "text": "Pull the bar toward your lower ribs." },
+      { "title": "Lower", "text": "Lower the bar with control." }
+    ],
+    "safetyTips": ["Keep your spine neutral.", "Do not jerk the weight."],
+    "mistakes": ["Rounding the back.", "Standing up too much while rowing."]
+  }
+]
