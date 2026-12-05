@@ -3,8 +3,9 @@
 A responsive React Single Page Application (SPA) built with Vite, React Router, Recharts, and Tailwind CSS v4 that allows users to explore exercises, build workout routines, run live workout sessions, and track workout history.
 
 ## Team Members
+- **Ahmed** — Dashboard, Analytics Charts, Exercise Details, Workout History
 - **Noureldin Hisham** — Exercise Library, Custom Exercises CRUD, Active Workout Session, Documentation
-- **Ahmed** — Dashboard, Analytics Charts, Exercise Details, Routines & History
+- **Ziad** — Routine Builder, Authentication (Login & Register), Form Validation, Theme Toggle
 
 ## Features
 - **Exercise Library (`/exercises`)**:
@@ -17,7 +18,7 @@ A responsive React Single Page Application (SPA) built with Vite, React Router, 
   - Live `mm:ss` session stopwatch with interval cleanup and progress bar.
   - Set-by-set tracking (`Current Set`, `Target Reps`, `Rest`), rest countdown timer (`Pause`/`Resume` & `Skip`), exercise order navigation (`Current` / `Upcoming` / `Done`), and session reset.
   - Logs completed sessions to workout history and displays a post-workout summary (`Duration`, `Completed Sets`, `Calories`).
-- **Dashboard & History (`/`, `/routines`, `/history`)**: Interactive charts, routine management, and workout logs.
+- **Routines, Auth & Dashboard (`/`, `/login`, `/register`, `/routines`, `/history`)**: Interactive charts, custom routine builder, user authentication, and workout logs.
 
 ## Project Structure (`frontend/src/`)
 ```text
