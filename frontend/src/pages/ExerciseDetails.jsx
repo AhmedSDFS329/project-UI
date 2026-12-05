@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import exercises from '../data/exercises.json'
+import useExercises from '../hooks/useExercises'
 import AddToRoutineForm from '../components/exercises/AddToRoutineForm'
 
 const levelColor = {
@@ -10,6 +10,7 @@ const levelColor = {
 
 export default function ExerciseDetails() {
   const { id } = useParams()
+  const { exercises } = useExercises()
   const exercise = exercises.find((e) => String(e.id) === id)
 
   if (!exercise) {
