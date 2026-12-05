@@ -1,1 +1,15 @@
 @import "tailwindcss";
+
+@theme {
+  --color-brandBg: #0b1220;
+  --color-brandCard: #131c2e;
+  --color-brandAccent: #00b0c8;
+  --color-brandMuted: #94a3b8;
+  --color-brandText: #f1f5f9;
+  --color-brandSuccess: #22c55e;
+}
+
+body {
+  background-color: var(--color-brandBg);
+  color: var(--color-brandText);
+}
