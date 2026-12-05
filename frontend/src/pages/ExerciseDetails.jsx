@@ -45,8 +45,11 @@ export default function ExerciseDetails() {
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
           <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-slate-700 bg-brandCard p-8 text-center">
-            <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-2xl bg-slate-800 text-5xl"
-              role="img" aria-label={`${exercise.name} illustration placeholder`}>
+            <div
+              className="mb-4 flex h-24 w-24 items-center justify-center rounded-2xl bg-slate-800 text-5xl"
+              role="img"
+              aria-label={`${exercise.name} illustration placeholder`}
+            >
               {exercise.emoji}
             </div>
             <h2 className="text-xl font-bold">{exercise.name}</h2>
@@ -70,7 +73,7 @@ export default function ExerciseDetails() {
             <div className="mt-5">
               <h3 className="mb-3 font-semibold">Targeted Muscles</h3>
               <div className="flex flex-wrap gap-2">
-                {exercise.targets.map((t) => (
+                {exercise.targets?.map((t) => (
                   <span key={t} className="rounded-full bg-brandAccent/10 px-3 py-2 text-sm text-brandAccent">{t}</span>
                 ))}
               </div>
@@ -80,7 +83,7 @@ export default function ExerciseDetails() {
           <section className="rounded-xl border border-slate-700 bg-brandCard p-5">
             <h2 className="text-lg font-bold">How to Perform</h2>
             <ol className="mt-5 space-y-5">
-              {exercise.steps.map((s, i) => (
+              {exercise.steps?.map((s, i) => (
                 <li key={s.title} className="flex gap-4">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brandAccent font-bold text-brandBg">
                     {i + 1}
@@ -98,13 +101,13 @@ export default function ExerciseDetails() {
             <section className="rounded-xl border border-slate-700 bg-brandCard p-5">
               <h2 className="text-lg font-bold">Safety Tips</h2>
               <ul className="mt-4 space-y-3 text-sm leading-6 text-brandMuted">
-                {exercise.safetyTips.map((t) => <li key={t}>✓ {t}</li>)}
+                {exercise.safetyTips?.map((t) => <li key={t}>✓ {t}</li>)}
               </ul>
             </section>
             <section className="rounded-xl border border-slate-700 bg-brandCard p-5">
               <h2 className="text-lg font-bold">Common Mistakes</h2>
               <ul className="mt-4 space-y-3 text-sm leading-6 text-brandMuted">
-                {exercise.mistakes.map((t) => <li key={t}>• {t}</li>)}
+                {exercise.mistakes?.map((t) => <li key={t}>• {t}</li>)}
               </ul>
             </section>
           </div>
