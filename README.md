@@ -18,7 +18,7 @@ A responsive React Single Page Application (SPA) built with Vite, React Router, 
   - Live `mm:ss` session stopwatch with interval cleanup and progress bar.
   - Set-by-set tracking (`Current Set`, `Target Reps`, `Rest`), rest countdown timer (`Pause`/`Resume` & `Skip`), exercise order navigation (`Current` / `Upcoming` / `Done`), and session reset.
   - Logs completed sessions to workout history and displays a post-workout summary (`Duration`, `Completed Sets`, `Calories`).
-- **Routines, Auth & Dashboard (`/`, `/login`, `/register`, `/routines`, `/history`)**: Interactive charts, custom routine builder, user authentication, and workout logs.
+- **Routines, Auth & Dashboard (`/`, `/login`, `/register`, `/dashboard`, `/routines`, `/history`)**: Interactive charts, custom routine builder, user authentication, and workout logs.
 
 ## Project Structure (`frontend/src/`)
 ```text
@@ -29,7 +29,8 @@ src/
 │   │   ├── FilterBar.jsx
 │   │   └── SearchBar.jsx
 │   ├── layout/
-│   │   └── AppLayout.jsx
+│   │   ├── AppLayout.jsx
+│   │   └── PublicLayout.jsx
 │   ├── ui/
 │   │   ├── Button.jsx
 │   │   ├── EmptyState.jsx
