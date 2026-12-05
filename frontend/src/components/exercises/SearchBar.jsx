@@ -1,48 +1,56 @@
 import { useEffect, useState } from 'react';
 
 export default function SearchBar({ value, onChange }) {
-  const [text, setText] = useState(value);
+  const [localQuery, setLocalQuery] = useState(value);
 
   useEffect(() => {
-    setText(value);
+    setLocalQuery(value);
   }, [value]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (text !== value) {
-        onChange(text);
+      if (localQuery !== value) {
+        onChange(localQuery);
       }
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [text, value, onChange]);
+  }, [localQuery, value, onChange]);
 
   return (
-    <div className="relative w-full">
-      <label htmlFor="exercise-search-input" className="sr-only">
+    <div className="w-full">
+      <label htmlFor="exercise-search" className="sr-only">
         Search exercises
       </label>
-      <input
-        id="exercise-search-input"
-        type="text"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Search by exercise name, muscle, or equipment..."
-        className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 pr-10 text-sm text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none"
-      />
-      {text && (
-        <button
-          type="button"
-          aria-label="Clear search query"
-          onClick={() => {
-            setText('');
-            onChange('');
-          }}
-          className="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-white"
+      <div className="relative">
+        <span
+          className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-brandMuted"
+          aria-hidden="true"
         >
-          ✕
-        </button>
-      )}
+          🔍
+        </span>
+        <input
+          id="exercise-search"
+          type="text"
+          value={localQuery}
+          onChange={(e) => setLocalQuery(e.target.value)}
+          placeholder="Search by name, muscle, or equipment..."
+          className="w-full rounded-xl border border-slate-700 bg-brandCard py-2.5 pl-10 pr-10 text-sm text-white placeholder-brandMuted focus:border-brandAccent focus:outline-none"
+        />
+        {localQuery && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              setLocalQuery('');
+              onChange('');
+            }}
+            className="absolute inset-y-0 right-3 flex items-center text-brandMuted hover:text-white"
+          >
+            ✕
+          </button>
+        )}
+      </div>
     </div>
   );
 }
