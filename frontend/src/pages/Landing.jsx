@@ -1,4 +1,3 @@
-export default function Landing() { return <h1 className="text-2xl font-bold">Landing</h1> } 
 import { Link } from 'react-router-dom'
 
 const features = [
