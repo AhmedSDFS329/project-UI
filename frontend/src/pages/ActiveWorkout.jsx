@@ -18,9 +18,9 @@ const DEFAULT_ROUTINE = {
   duration: '30 min',
   exercises: [
     { name: 'Push-Ups', sets: 3, reps: '12', rest: 45 },
-    { name: 'Squats', sets: 3, reps: '15', rest: 60 },
-    { name: 'Dumbbell Rows', sets: 3, reps: '12', rest: 45 },
-    { name: 'Plank', sets: 3, reps: '45 sec', rest: 45 },
+    { name: 'Bodyweight Squats', sets: 3, reps: '15', rest: 60 },
+    { name: 'Single-Arm Dumbbell Row', sets: 3, reps: '12', rest: 45 },
+    { name: 'Forearm Plank', sets: 3, reps: '45 sec', rest: 45 },
   ],
 };
 
@@ -34,12 +34,13 @@ export default function ActiveWorkout() {
   const [storedRoutine] = useLocalStorage('fittrack-active-routine', null);
   const [, setHistory] = useHistory();
 
-  const routine = storedRoutine && storedRoutine.exercises?.length > 0 ? storedRoutine : DEFAULT_ROUTINE;
+  const routine =
+    storedRoutine && storedRoutine.exercises?.length > 0 ? storedRoutine : DEFAULT_ROUTINE;
   const exercises = routine.exercises;
 
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [currentSet, setCurrentSet] = useState(1);
+  const [setsByExercise, setSetsByExercise] = useState({});
   const [completedIndices, setCompletedIndices] = useState([]);
   const [totalSetsDone, setTotalSetsDone] = useState(0);
   const [isResting, setIsResting] = useState(false);
@@ -59,19 +60,20 @@ export default function ActiveWorkout() {
   }, [summaryData]);
 
   const currentExercise = exercises[currentIndex];
+  const currentSet = setsByExercise[currentIndex] || 1;
+  const targetSets = Number(currentExercise.sets) || 3;
   const progressPercent = Math.round((completedIndices.length / exercises.length) * 100);
 
   const handleSelectExercise = (idx) => {
     setCurrentIndex(idx);
-    setCurrentSet(1);
     setIsResting(false);
   };
 
   const handleCompleteSet = () => {
     setTotalSetsDone((prev) => prev + 1);
 
-    if (currentSet < currentExercise.sets) {
-      setCurrentSet((prev) => prev + 1);
+    if (currentSet < targetSets) {
+      setSetsByExercise((prev) => ({ ...prev, [currentIndex]: currentSet + 1 }));
       setIsResting(true);
     } else {
       if (!completedIndices.includes(currentIndex)) {
@@ -80,7 +82,6 @@ export default function ActiveWorkout() {
       setIsResting(false);
       if (currentIndex < exercises.length - 1) {
         setCurrentIndex((prev) => prev + 1);
-        setCurrentSet(1);
       }
     }
   };
@@ -111,7 +112,7 @@ export default function ActiveWorkout() {
   const handleConfirmReset = () => {
     setElapsedSeconds(0);
     setCurrentIndex(0);
-    setCurrentSet(1);
+    setSetsByExercise({});
     setCompletedIndices([]);
     setTotalSetsDone(0);
     setIsResting(false);
@@ -175,7 +176,7 @@ export default function ActiveWorkout() {
                 Exercise {currentIndex + 1} of {exercises.length}
               </span>
               <span className="text-sm font-medium text-brandMuted">
-                Set <strong className="text-white">{currentSet}</strong>/{currentExercise.sets}
+                Set <strong className="text-white">{currentSet}</strong>/{targetSets}
               </span>
             </div>
 
@@ -200,7 +201,7 @@ export default function ActiveWorkout() {
 
             <div className="pt-2">
               <Button variant="primary" onClick={handleCompleteSet} className="w-full py-3 text-base">
-                {currentSet < currentExercise.sets ? 'Complete Set' : 'Complete Exercise'}
+                {currentSet < targetSets ? 'Complete Set' : 'Complete Exercise'}
               </Button>
             </div>
 
