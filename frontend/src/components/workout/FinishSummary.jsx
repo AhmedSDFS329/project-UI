@@ -26,7 +26,7 @@ export default function FinishSummary({ routineName, summary }) {
 
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <Link
-          to="/"
+          to="/dashboard"
           className="inline-flex items-center justify-center rounded-xl bg-brandAccent px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:opacity-90"
         >
           Return to Dashboard
