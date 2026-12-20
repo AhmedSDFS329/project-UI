@@ -9,6 +9,8 @@ FitTrack is a single-page web application for the *Fitness & Workout Planner* pr
 
 The application has eight main screens: Landing, Register, Login, Dashboard, Exercise Library, Exercise Details, Routine Builder / My Routines, Active Workout and Workout History, plus a 404 page. All screens work on desktop and mobile, in a dark theme and a light theme.
 
+**Live demo:** https://project-ui-dusky.vercel.app (demo login `demo@fittrack.com` / `Demo1234`) · **Repository:** https://github.com/AhmedSDFS329/project-UI
+
 ![Dashboard (desktop, dark theme)](screenshots/03-dashboard.png)
 
 ## 2. Implemented features
@@ -90,10 +92,10 @@ Accessibility measures: semantic landmarks and headings, every input has a linke
 
 | Member | Responsibility |
 |--------|----------------|
-| Ahmed Osama | Dashboard and analytics charts, Exercise Details, Workout History |
-| Noureldin Hisham | Exercise Library and custom exercise CRUD, Active Workout, documentation |
-| Ziad | Routine Builder, Login and Register, form validation |
-| All members | Phase 4 integration (service layer, global state, protected routes, bonus tracks, tests, report) |
+| Ahmed Osama | Service layer, global state (Auth, Toast, Theme contexts), protected routes, Login and Register, CI workflow and deployment |
+| Noureldin Hisham | Exercise Library, Exercise Details, Dashboard and charts, Workout History, performance work (memoisation, render-count test) |
+| Ziad | Routine Builder and My Routines, Active Workout, layout and navigation components, validators tests and testing documentation |
+| All members | Integration, bonus tracks, report and demo preparation |
 
 ## 9. Conclusion
 
