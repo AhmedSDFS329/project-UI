@@ -1,5 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
+// Writes to localStorage immediately, so the value is saved even if the
+// component unmounts right after (for example save-then-navigate).
 export default function useLocalStorage(key, initialValue) {
   const [value, setValue] = useState(() => {
     try {
@@ -9,14 +11,21 @@ export default function useLocalStorage(key, initialValue) {
       return initialValue
     }
   })
+  const latest = useRef(value)
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(key, JSON.stringify(value))
-    } catch {
-      // storage full or blocked
-    }
-  }, [key, value])
+  const update = useCallback(
+    (next) => {
+      const resolved = typeof next === 'function' ? next(latest.current) : next
+      latest.current = resolved
+      try {
+        localStorage.setItem(key, JSON.stringify(resolved))
+      } catch {
+        // storage full or blocked
+      }
+      setValue(resolved)
+    },
+    [key]
+  )
 
-  return [value, setValue]
+  return [value, update]
 }

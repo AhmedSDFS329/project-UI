@@ -1,13 +1,19 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import AuthShell from '../components/auth/AuthShell'
 import Input from '../components/ui/Input'
 import Button from '../components/ui/Button'
 import { isEmail, required } from '../utils/validators'
-import { loginUser } from '../utils/auth'
+import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
+import { DEMO_USER } from '../services/authService'
 
 export default function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const { user, login } = useAuth()
+  const toast = useToast()
+  const [submitting, setSubmitting] = useState(false)
   const [values, setValues] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
@@ -22,20 +28,26 @@ export default function Login() {
     password: required(values.password, 'Password'),
   })
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setFormError('')
     const found = validate()
     setErrors(found)
     if (Object.values(found).some(Boolean)) return
 
-    const result = loginUser(values)
-    if (!result.ok) {
-      setFormError(result.error)
-      return
+    setSubmitting(true)
+    try {
+      const loggedIn = await login(values)
+      toast.success(`Welcome back, ${loggedIn.name}!`)
+      navigate(location.state?.from ?? '/dashboard', { replace: true })
+    } catch (err) {
+      setFormError(err.message)
+    } finally {
+      setSubmitting(false)
     }
-    navigate('/dashboard')
   }
+
+  if (user) return <Navigate to="/dashboard" replace />
 
   return (
     <AuthShell
@@ -62,9 +74,14 @@ export default function Login() {
           </p>
         )}
 
-        <Button type="submit" className="w-full py-3">Log in</Button>
+        <Button type="submit" className="w-full py-3" disabled={submitting}>
+          {submitting ? 'Logging in...' : 'Log in'}
+        </Button>
       </form>
 
+      <p className="mt-5 rounded-lg border border-slate-700 p-3 text-xs text-slate-400">
+        Demo account: <strong>{DEMO_USER.email}</strong> / <strong>{DEMO_USER.password}</strong>
+      </p>
       <p className="mt-7 text-center text-sm text-slate-400">
         Don't have an account?{' '}
         <Link to="/register" className="font-semibold text-cyan-300 hover:text-cyan-200">Create account</Link>
