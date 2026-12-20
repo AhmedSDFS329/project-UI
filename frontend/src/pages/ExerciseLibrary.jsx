@@ -1,13 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import SearchBar from '../components/exercises/SearchBar';
 import FilterBar from '../components/exercises/FilterBar';
 import ExerciseCard from '../components/exercises/ExerciseCard';
 import EmptyState from '../components/ui/EmptyState';
-import AsyncBoundary from '../components/ui/AsyncBoundary';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import Modal from '../components/ui/Modal';
-import useExercises from '../hooks/useExercises';
+import useFetch from '../hooks/useFetch';
+import { exerciseService } from '../services/exerciseService';
+import { useToast } from '../context/ToastContext';
+import { ErrorState, PageSkeleton } from '../components/ui/Feedback';
 
 const ITEMS_PER_PAGE = 8;
 
@@ -29,59 +32,59 @@ const INITIAL_FORM = {
   stepText: '',
   safetyText: '',
   mistakeText: '',
+  videoUrl: '',
 };
 
-export default function ExerciseLibrary() {
-  const {
-    exercises,
-    loading,
-    error,
-    retry,
-    addExercise,
-    updateExercise,
-    deleteExercise,
-  } = useExercises();
+const toLines = (text) => text.split('\n').map((s) => s.trim()).filter(Boolean);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filters, setFilters] = useState({
-    muscle: 'All',
-    equipment: 'All',
-    difficulty: 'All',
-    type: 'All',
-  });
-  const [sortBy, setSortBy] = useState('name-asc');
-  const [currentPage, setCurrentPage] = useState(1);
+const EMBED_PREFIX = /^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com)\/embed\//;
+
+export default function ExerciseLibrary() {
+  const { data, loading, error, refetch, mutate, setData } = useFetch((o) => exerciseService.list(o));
+  const exercises = useMemo(() => data ?? [], [data]);
+  const toast = useToast();
+
+  // Search, filters, sort and page live in the URL, so a filtered view can be
+  // bookmarked, shared and survives a refresh.
+  const [params, setParams] = useSearchParams();
+  const searchQuery = params.get('q') ?? '';
+  const muscle = params.get('muscle') ?? 'All';
+  const equipment = params.get('equipment') ?? 'All';
+  const difficulty = params.get('difficulty') ?? 'All';
+  const type = params.get('type') ?? 'All';
+  const filters = useMemo(() => ({ muscle, equipment, difficulty, type }), [muscle, equipment, difficulty, type]);
+  const sortBy = params.get('sort') ?? 'name-asc';
+  const currentPage = Number(params.get('page')) || 1;
+
+  const setParam = useCallback(
+    (updates) =>
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          Object.entries(updates).forEach(([key, value]) => {
+            const isDefault = value === '' || value === 'All' || (key === 'sort' && value === 'name-asc') || (key === 'page' && value === 1);
+            if (isDefault) next.delete(key);
+            else next.set(key, String(value));
+          });
+          if (!('page' in updates)) next.delete('page');
+          return next;
+        },
+        { replace: true }
+      ),
+    [setParams]
+  );
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingExercise, setEditingExercise] = useState(null);
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [formErrors, setFormErrors] = useState({});
-  const [submitError, setSubmitError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
   const [deleteTarget, setDeleteTarget] = useState(null);
-  const [deleteError, setDeleteError] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
 
-  const handleFilterChange = (key, value) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
-    setCurrentPage(1);
-  };
-
-  const handleSearchChange = (value) => {
-    setSearchQuery(value);
-    setCurrentPage(1);
-  };
-
-  const handleClearFilters = () => {
-    setFilters({
-      muscle: 'All',
-      equipment: 'All',
-      difficulty: 'All',
-      type: 'All',
-    });
-    setCurrentPage(1);
-  };
+  const handleFilterChange = (key, value) => setParam({ [key]: value });
+  const handleSearchChange = useCallback((value) => setParam({ q: value.trim() ? value : '' }), [setParam]);
+  const setSortBy = (value) => setParam({ sort: value });
+  const setCurrentPage = (updater) => setParam({ page: typeof updater === 'function' ? updater(currentPage) : updater });
+  const handleClearFilters = () => setParam({ muscle: 'All', equipment: 'All', difficulty: 'All', type: 'All' });
 
   const activeFilterBadges = useMemo(() => {
     const badges = [];
@@ -129,15 +132,16 @@ export default function ExerciseLibrary() {
     return filteredAndSorted.slice(start, start + ITEMS_PER_PAGE);
   }, [filteredAndSorted, safePage]);
 
+  const handleDeleteRequest = useCallback((exercise) => setDeleteTarget(exercise), []);
+
   const openAddModal = () => {
     setEditingExercise(null);
     setFormData(INITIAL_FORM);
     setFormErrors({});
-    setSubmitError('');
     setIsFormOpen(true);
   };
 
-  const openEditModal = (exercise) => {
+  const openEditModal = useCallback((exercise) => {
     setEditingExercise(exercise);
     setFormData({
       name: exercise.name,
@@ -148,14 +152,14 @@ export default function ExerciseLibrary() {
       emoji: exercise.emoji || '🏋️',
       description: exercise.description || '',
       targetsText: (exercise.targets || []).join(', '),
-      stepText: exercise.steps?.[0]?.text || '',
-      safetyText: (exercise.safetyTips || []).join(', '),
-      mistakeText: (exercise.mistakes || []).join(', '),
+      stepText: (exercise.steps || []).map((s) => s.text).join('\n'),
+      safetyText: (exercise.safetyTips || []).join('\n'),
+      mistakeText: (exercise.mistakes || []).join('\n'),
+      videoUrl: exercise.videoUrl || '',
     });
     setFormErrors({});
-    setSubmitError('');
     setIsFormOpen(true);
-  };
+  }, []);
 
   const validateForm = () => {
     const errors = {};
@@ -169,12 +173,15 @@ export default function ExerciseLibrary() {
     } else if (formData.description.trim().length < 10) {
       errors.description = 'Description must be at least 10 characters.';
     }
+    if (formData.videoUrl.trim() && !EMBED_PREFIX.test(formData.videoUrl.trim())) {
+      errors.videoUrl = 'Use a YouTube embed link (https://www.youtube.com/embed/...).';
+    }
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
   const handleSaveExercise = async () => {
-    if (!validateForm() || isSubmitting) return;
+    if (!validateForm()) return;
 
     const payload = {
       ...(editingExercise || {}),
@@ -188,55 +195,53 @@ export default function ExerciseLibrary() {
       targets: formData.targetsText
         ? formData.targetsText.split(',').map((s) => s.trim()).filter(Boolean)
         : [formData.muscle],
-      steps: [
-        {
-          title: 'Execution',
-          text: formData.stepText.trim() || formData.description.trim(),
-        },
-      ],
-      safetyTips: formData.safetyText
-        ? formData.safetyText.split(',').map((s) => s.trim()).filter(Boolean)
+      steps: (toLines(formData.stepText).length
+        ? toLines(formData.stepText)
+        : [formData.description.trim()]
+      ).map((text, i) => ({ title: `Step ${i + 1}`, text })),
+      safetyTips: toLines(formData.safetyText).length
+        ? toLines(formData.safetyText)
         : ['Maintain proper posture and controlled breathing.'],
-      mistakes: formData.mistakeText
-        ? formData.mistakeText.split(',').map((s) => s.trim()).filter(Boolean)
+      mistakes: toLines(formData.mistakeText).length
+        ? toLines(formData.mistakeText)
         : ['Using momentum instead of muscle control.'],
+      videoUrl: formData.videoUrl.trim(),
     };
 
+    setIsFormOpen(false);
+    // Optimistic UI: the list updates immediately; it is rolled back if the request fails.
     try {
-      setIsSubmitting(true);
-      setSubmitError('');
       if (editingExercise) {
-        await updateExercise(payload);
+        await mutate(
+          (list) => list.map((e) => (e.id === payload.id ? { ...payload, isCustom: true } : e)),
+          () => exerciseService.update(payload)
+        );
+        toast.success(`"${payload.name}" updated.`);
       } else {
-        await addExercise(payload);
+        const temp = { ...payload, id: `temp-${Date.now()}`, isCustom: true };
+        const saved = await mutate((list) => [...list, temp], () => exerciseService.create(payload));
+        setData((list) => list.map((e) => (e.id === temp.id ? saved : e)));
+        toast.success(`"${payload.name}" created.`);
       }
-      setIsFormOpen(false);
     } catch (err) {
-      setSubmitError(err?.message || 'Failed to save exercise. Please try again.');
-    } finally {
-      setIsSubmitting(false);
+      toast.error(`Could not save the exercise: ${err.message}`);
     }
-  };
-
-  const openDeleteModal = (exercise) => {
-    setDeleteError('');
-    setDeleteTarget(exercise);
   };
 
   const confirmDelete = async () => {
-    if (!deleteTarget || isDeleting) return;
-
+    const target = deleteTarget;
+    if (!target) return;
+    setDeleteTarget(null);
     try {
-      setIsDeleting(true);
-      setDeleteError('');
-      await deleteExercise(deleteTarget.id);
-      setDeleteTarget(null);
+      await mutate((list) => list.filter((e) => e.id !== target.id), () => exerciseService.remove(target.id));
+      toast.success(`"${target.name}" deleted.`);
     } catch (err) {
-      setDeleteError(err?.message || 'Failed to delete exercise. Please try again.');
-    } finally {
-      setIsDeleting(false);
+      toast.error(`Could not delete the exercise: ${err.message}`);
     }
   };
+
+  if (loading && !data) return <PageSkeleton cards={8} />;
+  if (error && !data) return <ErrorState error={error} onRetry={refetch} title="Could not load the exercise library" />;
 
   return (
     <div className="space-y-6">
@@ -263,86 +268,72 @@ export default function ExerciseLibrary() {
         hasActiveFilters={hasActiveFilters}
       />
 
-      <AsyncBoundary loading={loading} error={error} onRetry={retry}>
-        {paginatedExercises.length === 0 ? (
-          searchQuery.trim() ? (
-            <EmptyState
-              icon="🔎"
-              title="Empty search"
-              description={`No results for '${searchQuery.trim()}'`}
-              actionLabel="Clear Search"
-              onAction={() => handleSearchChange('')}
-            />
-          ) : (
-            <EmptyState
-              icon="🎛️"
-              title="No filter matches"
-              description="No exercises match the currently applied filters."
-              badges={activeFilterBadges}
-              actionLabel="Clear Filters"
-              onAction={handleClearFilters}
-            />
-          )
+      {paginatedExercises.length === 0 ? (
+        searchQuery.trim() ? (
+          <EmptyState
+            icon="🔎"
+            title="Empty search"
+            description={`No results for '${searchQuery.trim()}'`}
+            actionLabel="Clear Search"
+            onAction={() => handleSearchChange('')}
+          />
         ) : (
-          <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {paginatedExercises.map((exercise) => (
-                <ExerciseCard
-                  key={exercise.id}
-                  exercise={exercise}
-                  onEdit={openEditModal}
-                  onDelete={openDeleteModal}
-                />
-              ))}
-            </div>
+          <EmptyState
+            icon="🎛️"
+            title="No filter matches"
+            description="No exercises match the currently applied filters."
+            badges={activeFilterBadges}
+            actionLabel="Clear Filters"
+            onAction={handleClearFilters}
+          />
+        )
+      ) : (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {paginatedExercises.map((exercise) => (
+              <ExerciseCard
+                key={exercise.id}
+                exercise={exercise}
+                onEdit={openEditModal}
+                onDelete={handleDeleteRequest}
+              />
+            ))}
+          </div>
 
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-slate-700 pt-4">
-                <Button
-                  variant="secondary"
-                  disabled={safePage === 1}
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                >
-                  Previous
-                </Button>
-                <span className="text-sm text-brandMuted">
-                  Page <strong className="text-white">{safePage}</strong> of{' '}
-                  <strong className="text-white">{totalPages}</strong>
-                </span>
-                <Button
-                  variant="secondary"
-                  disabled={safePage === totalPages}
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                >
-                  Next
-                </Button>
-              </div>
-            )}
-          </>
-        )}
-      </AsyncBoundary>
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between border-t border-slate-700 pt-4">
+              <Button
+                variant="secondary"
+                disabled={safePage === 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </Button>
+              <span className="text-sm text-brandMuted">
+                Page <strong className="text-white">{safePage}</strong> of{' '}
+                <strong className="text-white">{totalPages}</strong>
+              </span>
+              <Button
+                variant="secondary"
+                disabled={safePage === totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              >
+                Next
+              </Button>
+            </div>
+          )}
+        </>
+      )}
 
       <Modal
         open={isFormOpen}
         title={editingExercise ? 'Edit Custom Exercise' : 'Add Custom Exercise'}
-        busy={isSubmitting}
-        onClose={() => {
-          if (!isSubmitting) setIsFormOpen(false);
-        }}
+        onClose={() => setIsFormOpen(false)}
         onConfirm={handleSaveExercise}
         confirmLabel={editingExercise ? 'Save Changes' : 'Create Exercise'}
         cancelLabel="Cancel"
       >
         <div className="space-y-4">
-          {submitError && (
-            <p
-              role="alert"
-              className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-400"
-            >
-              {submitError}
-            </p>
-          )}
-
           <Input
             id="ex-name"
             label="Exercise Name *"
@@ -455,12 +446,40 @@ export default function ExerciseLibrary() {
           </div>
 
           <Input
+            id="ex-videoUrl"
+            label="Video embed link (optional)"
+            value={formData.videoUrl}
+            error={formErrors.videoUrl}
+            onChange={(e) => setFormData({ ...formData, videoUrl: e.target.value })}
+            placeholder="https://www.youtube.com/embed/..."
+          />
+
+          <Input
             id="ex-targets"
             label="Target Muscles (comma separated)"
             value={formData.targetsText}
             onChange={(e) => setFormData({ ...formData, targetsText: e.target.value })}
             placeholder="e.g., Pectorals, Triceps"
           />
+
+          {[
+            ['stepText', 'Steps (one per line)'],
+            ['safetyText', 'Safety Tips (one per line)'],
+            ['mistakeText', 'Common Mistakes (one per line)'],
+          ].map(([field, label]) => (
+            <div key={field}>
+              <label htmlFor={`ex-${field}`} className="mb-1 block text-xs font-medium text-brandMuted">
+                {label}
+              </label>
+              <textarea
+                id={`ex-${field}`}
+                rows={2}
+                value={formData[field]}
+                onChange={(e) => setFormData({ ...formData, [field]: e.target.value })}
+                className="w-full rounded-xl border border-slate-700 bg-brandBg p-2.5 text-sm text-white focus:border-brandAccent focus:outline-none"
+              />
+            </div>
+          ))}
         </div>
       </Modal>
 
@@ -468,28 +487,15 @@ export default function ExerciseLibrary() {
         open={Boolean(deleteTarget)}
         title="Delete Exercise"
         danger
-        busy={isDeleting}
-        onClose={() => {
-          if (!isDeleting) setDeleteTarget(null);
-        }}
+        onClose={() => setDeleteTarget(null)}
         onConfirm={confirmDelete}
         confirmLabel="Delete"
         cancelLabel="Cancel"
       >
-        <div className="space-y-3">
-          {deleteError && (
-            <p
-              role="alert"
-              className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-400"
-            >
-              {deleteError}
-            </p>
-          )}
-          <p className="text-sm text-brandMuted">
-            Are you sure you want to delete{' '}
-            <strong className="text-white">{deleteTarget?.name}</strong>? This action cannot be undone.
-          </p>
-        </div>
+        <p className="text-sm text-brandMuted">
+          Are you sure you want to delete{' '}
+          <strong className="text-white">{deleteTarget?.name}</strong>? This action cannot be undone.
+        </p>
       </Modal>
     </div>
   );

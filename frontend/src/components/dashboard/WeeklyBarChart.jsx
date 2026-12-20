@@ -1,6 +1,7 @@
+import { memo } from 'react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 
-export default function WeeklyBarChart({ data }) {
+function WeeklyBarChart({ data }) {
   const max = Math.max(...data.map((d) => d.minutes))
   return (
     <div className="h-56" role="img" aria-label="Weekly workout minutes by day">
@@ -23,3 +24,4 @@ export default function WeeklyBarChart({ data }) {
     </div>
   )
 }
+export default memo(WeeklyBarChart)

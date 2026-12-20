@@ -1,6 +1,7 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 
-export default function ExerciseCard({ exercise, onEdit, onDelete }) {
+function ExerciseCard({ exercise, onEdit, onDelete }) {
   return (
     <article className="flex flex-col justify-between rounded-2xl border border-slate-700 bg-brandCard p-5 transition hover:border-brandAccent/60">
       <div>
@@ -53,3 +54,6 @@ export default function ExerciseCard({ exercise, onEdit, onDelete }) {
     </article>
   );
 }
+
+// memo: a card only re-renders when its own exercise (or handlers) change.
+export default memo(ExerciseCard);
