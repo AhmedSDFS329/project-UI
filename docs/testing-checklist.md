@@ -6,14 +6,16 @@ Tick each item after checking it in a real browser.
 
 | Evaluation Check | Desktop | Tablet | Mobile | Status |
 | :--- | :---: | :---: | :---: | :---: |
-| **Sidebar / Mobile Navigation Drawer Functions** | [ ] | [ ] | [ ] | Pending |
-| **All Links Connect Functional Pages Correctly** | [ ] | [ ] | [ ] | Pending |
-| **No Horizontal Scrollbars or Page Overflow** | [ ] | [ ] | [ ] | Pending |
-| **Cards and Containers Stack Vertically on Narrow Screens** | [ ] | [ ] | [ ] | Pending |
+| **Sidebar / Mobile Navigation Drawer Functions** | [ ] | [ ] | [x] | Partial (mobile only) |
+| **All Links Connect Functional Pages Correctly** | [ ] | [ ] | [x] | Partial (mobile only) |
+| **No Horizontal Scrollbars or Page Overflow** | [ ] | [ ] | [x] | Partial (mobile only) |
+| **Cards and Containers Stack Vertically on Narrow Screens** | [ ] | [ ] | [x] | Partial (mobile only) |
 | **Form Inputs & Buttons Are Touch-Friendly (>=44px)** | [ ] | [ ] | [ ] | Pending |
-| **Charts and Data Visualizations Remain Legible** | [ ] | [ ] | [ ] | Pending |
+| **Charts and Data Visualizations Remain Legible** | [ ] | [ ] | [x] | Partial (mobile only) |
 | **Text Contrast Meets Readability Standards (WCAG AA)** | [ ] | [ ] | [ ] | Pending |
 | **Design Adheres to Zewail Teal Color System (`#00B0C8`)** | [ ] | [ ] | [ ] | Pending |
+
+**Real-device test (mobile):** iPhone 15 Pro, Safari, 20 Dec 2026, live site https://project-ui-dusky.vercel.app. The tester reported that the app worked as expected on the phone. Only the Mobile column was ticked for the items that were observed; Desktop and Tablet are still to be checked, and touch-target size and text contrast were not checked by eye (Lighthouse Accessibility scored 100 on the Dashboard, see `docs/bonus_performance.pdf`).
 
 ## Automated verification (Phase 4)
 

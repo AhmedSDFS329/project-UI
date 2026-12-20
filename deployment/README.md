@@ -2,7 +2,7 @@
 
 FitTrack is a static single-page app (Vite build). No environment variables, database or server are needed.
 
-**Live URL:** `TODO: paste the public URL here after deploying (Vercel / Netlify / GitHub Pages)`
+**Live URL:** https://project-ui-dusky.vercel.app
 
 ## Build
 
