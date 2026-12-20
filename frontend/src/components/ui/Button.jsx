@@ -1,7 +1,7 @@
 const variants = {
-  primary: 'bg-blue-600 text-white hover:bg-blue-700',
-  secondary: 'bg-gray-200 text-gray-900 hover:bg-gray-300',
-  danger: 'bg-red-600 text-white hover:bg-red-700',
+  primary: 'bg-brandAccent text-brandBg hover:opacity-90',
+  secondary: 'border border-slate-600 text-brandText hover:bg-slate-800',
+  danger: 'bg-red-700 text-[#ffffff] hover:bg-red-800',
 }
 
 export default function Button({
@@ -14,7 +14,7 @@ export default function Button({
   return (
     <button
       type={type}
-      className={`rounded px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 ${variants[variant]} ${className}`}
+      className={`rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brandAccent disabled:opacity-50 ${variants[variant]} ${className}`}
       {...props}
     >
       {children}

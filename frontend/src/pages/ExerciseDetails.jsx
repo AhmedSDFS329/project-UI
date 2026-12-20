@@ -1,6 +1,9 @@
 import { Link, useParams } from 'react-router-dom'
-import useExercises from '../hooks/useExercises'
+import useFetch from '../hooks/useFetch'
+import { exerciseService } from '../services/exerciseService'
 import AddToRoutineForm from '../components/exercises/AddToRoutineForm'
+import ExerciseMedia from '../components/exercises/ExerciseMedia'
+import { ErrorState, PageSkeleton } from '../components/ui/Feedback'
 
 const levelColor = {
   Beginner: 'bg-green-500/10 text-green-400',
@@ -10,8 +13,10 @@ const levelColor = {
 
 export default function ExerciseDetails() {
   const { id } = useParams()
-  const { exercises } = useExercises()
-  const exercise = exercises.find((e) => String(e.id) === id)
+  const { data: exercise, loading, error, refetch } = useFetch((o) => exerciseService.get(id, o), [id])
+
+  if (loading && !exercise) return <PageSkeleton cards={3} />
+  if (error && error.status !== 404) return <ErrorState error={error} onRetry={refetch} title="Could not load this exercise" />
 
   if (!exercise) {
     return (
@@ -44,17 +49,7 @@ export default function ExerciseDetails() {
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
-          <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-slate-700 bg-brandCard p-8 text-center">
-            <div
-              className="mb-4 flex h-24 w-24 items-center justify-center rounded-2xl bg-slate-800 text-5xl"
-              role="img"
-              aria-label={`${exercise.name} illustration placeholder`}
-            >
-              {exercise.emoji}
-            </div>
-            <h2 className="text-xl font-bold">{exercise.name}</h2>
-            <p className="mt-2 max-w-md text-sm text-brandMuted">{exercise.description}</p>
-          </div>
+          <ExerciseMedia exercise={exercise} />
 
           <section className="rounded-xl border border-slate-700 bg-brandCard p-5">
             <h2 className="text-lg font-bold">Exercise Overview</h2>

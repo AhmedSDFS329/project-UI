@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import useLocalStorage from '../hooks/useLocalStorage'
-import useExercises from '../hooks/useExercises'
+import useFetch from '../hooks/useFetch'
+import { exerciseService } from '../services/exerciseService'
+import { routineService } from '../services/routineService'
+import { useToast } from '../context/ToastContext'
+import { ErrorState, PageSkeleton } from '../components/ui/Feedback'
+import SortableExerciseList from '../components/routines/SortableExerciseList'
 import Input from '../components/ui/Input'
 import Button from '../components/ui/Button'
-import { KEYS } from '../utils/storageKeys'
 import { required, minLength, firstError } from '../utils/validators'
 
 const GOALS = ['Strength', 'Muscle', 'Weight Loss', 'Endurance', 'General Fitness']
@@ -12,27 +15,39 @@ const LEVELS = ['Beginner', 'Intermediate', 'Advanced']
 const selectClass =
   'w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-3 text-white focus:border-brandAccent focus:outline-none'
 
+let uidCounter = 0
+const withUid = (ex) => ({ ...ex, uid: ex.uid ?? `ex-${Date.now()}-${uidCounter++}` })
+
 const emptyForm = { name: '', goal: 'Strength', level: 'Beginner', days: 3, duration: 45 }
 
 export default function RoutineBuilder() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { exercises } = useExercises()
-  const [routines, setRoutines] = useLocalStorage(KEYS.routines, [])
-
-  const existing = id ? routines.find((r) => String(r.id) === id) : null
-
-  const [form, setForm] = useState(
-    existing
-      ? { name: existing.name, goal: existing.goal, level: existing.level, days: existing.days, duration: existing.duration }
-      : emptyForm
+  const toast = useToast()
+  const library = useFetch((o) => exerciseService.list(o))
+  const routine = useFetch(
+    (o) => (id ? routineService.get(id, o) : Promise.resolve(null)),
+    [id]
   )
-  const [items, setItems] = useState(existing ? existing.exercises : [])
+  const exercises = library.data ?? []
+
+  const [form, setForm] = useState(emptyForm)
+  const [items, setItems] = useState([])
+  const [loadedFor, setLoadedFor] = useState(null)
   const [pick, setPick] = useState({ name: '', sets: 3, reps: 10 })
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
+  const [saving, setSaving] = useState(false)
 
-  if (id && !existing) {
+  // Fill the form once when the routine being edited has loaded.
+  if (routine.data && loadedFor !== routine.data.id) {
+    const r = routine.data
+    setLoadedFor(r.id)
+    setForm({ name: r.name, goal: r.goal, level: r.level, days: r.days, duration: r.duration })
+    setItems((r.exercises || []).map(withUid))
+  }
+
+  if (id && routine.error?.status === 404) {
     return (
       <div className="py-16 text-center">
         <h1 className="text-3xl font-bold">Routine not found</h1>
@@ -40,6 +55,11 @@ export default function RoutineBuilder() {
       </div>
     )
   }
+  if ((id && routine.loading && !routine.data) || (library.loading && !library.data)) return <PageSkeleton cards={3} />
+  if (routine.error) return <ErrorState error={routine.error} onRetry={routine.refetch} title="Could not load this routine" />
+  if (library.error && !library.data) return <ErrorState error={library.error} onRetry={library.refetch} title="Could not load exercises" />
+
+  const existing = routine.data
 
   const handleField = (e) => {
     const { name, value } = e.target
@@ -51,18 +71,18 @@ export default function RoutineBuilder() {
       setErrors((er) => ({ ...er, exercises: 'Choose an exercise to add.' }))
       return
     }
-    setItems((list) => [...list, { name: pick.name, sets: pick.sets, reps: pick.reps }])
+    setItems((list) => [...list, withUid({ name: pick.name, sets: pick.sets, reps: pick.reps })])
     setErrors((er) => ({ ...er, exercises: '' }))
     setMessage(`${pick.name} added.`)
   }
 
-  const removeExercise = (index) => {
-    const removed = items[index]
-    setItems((list) => list.filter((_, i) => i !== index))
+  const removeExercise = (uid) => {
+    const removed = items.find((i) => i.uid === uid)
+    setItems((list) => list.filter((i) => i.uid !== uid))
     setMessage(`${removed.name} removed.`)
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     const found = {
       name: firstError(required(form.name, 'Routine name'), minLength(form.name, 3, 'Routine name')),
@@ -71,13 +91,17 @@ export default function RoutineBuilder() {
     setErrors(found)
     if (found.name || found.exercises) return
 
-    const routine = { ...form, name: form.name.trim(), exercises: items }
-    if (existing) {
-      setRoutines(routines.map((r) => (r.id === existing.id ? { ...routine, id: existing.id } : r)))
-    } else {
-      setRoutines([...routines, { ...routine, id: Date.now() }])
+    const payload = { ...form, name: form.name.trim(), exercises: items }
+    setSaving(true)
+    try {
+      if (existing) await routineService.update(existing.id, payload)
+      else await routineService.create(payload)
+      toast.success(existing ? 'Routine updated.' : 'Routine saved.')
+      navigate('/routines')
+    } catch (err) {
+      toast.error(`Could not save the routine: ${err.message}`)
+      setSaving(false)
     }
-    navigate('/routines')
   }
 
   const totalSets = items.reduce((s, x) => s + Number(x.sets), 0)
@@ -91,7 +115,7 @@ export default function RoutineBuilder() {
       </header>
 
       <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-        <section className="space-y-6 xl:col-span-2">
+        <section className="min-w-0 space-y-6 xl:col-span-2">
           <div className="rounded-2xl border border-slate-700 bg-brandCard p-5">
             <h2 className="text-xl font-bold">Routine Information</h2>
             <div className="mt-5 grid grid-cols-1 gap-x-5 sm:grid-cols-2">
@@ -161,41 +185,17 @@ export default function RoutineBuilder() {
             {errors.exercises && <p role="alert" className="mt-2 text-sm text-red-400">{errors.exercises}</p>}
             <p role="status" aria-live="polite" className="mt-2 text-sm text-brandMuted">{message}</p>
 
-            <div className="mt-5 overflow-x-auto">
-              <table className="w-full min-w-[480px] text-left text-sm">
-                <thead className="bg-slate-800 text-slate-300">
-                  <tr>
-                    <th scope="col" className="px-4 py-3">Exercise</th>
-                    <th scope="col" className="px-4 py-3">Sets</th>
-                    <th scope="col" className="px-4 py-3">Reps</th>
-                    <th scope="col" className="px-4 py-3"><span className="sr-only">Action</span></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-700">
-                  {items.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="px-4 py-8 text-center text-brandMuted">
-                        No exercises added yet. Choose an exercise above.
-                      </td>
-                    </tr>
-                  ) : (
-                    items.map((x, i) => (
-                      <tr key={`${x.name}-${i}`}>
-                        <td className="px-4 py-4 font-medium">{x.name}</td>
-                        <td className="px-4 py-4 text-slate-300">{x.sets}</td>
-                        <td className="px-4 py-4 text-slate-300">{x.reps}</td>
-                        <td className="px-4 py-4 text-right">
-                          <button type="button" onClick={() => removeExercise(i)}
-                            aria-label={`Remove ${x.name}`}
-                            className="text-sm font-semibold text-red-400 hover:text-red-300">
-                            Remove
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+            <div className="mt-5">
+              {items.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-slate-700 px-4 py-8 text-center text-brandMuted">
+                  No exercises added yet. Choose an exercise above.
+                </p>
+              ) : (
+                <>
+                  <p className="mb-3 text-xs text-brandMuted">Drag the handle (or use the keyboard) to change the order.</p>
+                  <SortableExerciseList items={items} onReorder={setItems} onRemove={removeExercise} />
+                </>
+              )}
             </div>
           </div>
         </section>
@@ -219,7 +219,9 @@ export default function RoutineBuilder() {
               <p className="mt-1 font-semibold">{form.duration} minutes</p>
             </div>
           </div>
-          <Button type="submit" className="mt-5 w-full py-3">{existing ? 'Save Changes' : 'Save Routine'}</Button>
+          <Button type="submit" className="mt-5 w-full py-3" disabled={saving}>
+            {saving ? 'Saving...' : existing ? 'Save Changes' : 'Save Routine'}
+          </Button>
           <Link to="/routines" className="mt-3 block rounded-lg border border-slate-600 px-4 py-3 text-center text-sm font-semibold hover:bg-slate-800">
             View My Routines
           </Link>

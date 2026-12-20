@@ -1,25 +1,43 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import useHistory from '../hooks/useHistory'
+import useFetch from '../hooks/useFetch'
+import { historyService } from '../services/historyService'
+import { useAuth } from '../context/AuthContext'
 import { getTotals, getWeeklyMinutes, getTypeDistribution, toMinutes } from '../utils/stats'
 import StatCard from '../components/dashboard/StatCard'
 import WeeklyBarChart from '../components/dashboard/WeeklyBarChart'
 import TypeDonut from '../components/dashboard/TypeDonut'
+import { ErrorState, PageSkeleton } from '../components/ui/Feedback'
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
 export default function Dashboard() {
-  const [history] = useHistory()
-  const totals = getTotals(history)
-  const weekly = getWeeklyMinutes(history)
-  const distribution = getTypeDistribution(history)
-  const recent = history.slice(0, 3)
+  const { user } = useAuth()
+  const { data: history, loading, error, refetch } = useFetch((o) => historyService.list(o))
+
+  // Aggregations are only recomputed when the history changes.
+  const stats = useMemo(
+    () =>
+      history && {
+        totals: getTotals(history),
+        weekly: getWeeklyMinutes(history),
+        distribution: getTypeDistribution(history),
+        recent: history.slice(0, 3),
+      },
+    [history]
+  )
+
+  if (loading && !history) return <PageSkeleton />
+  if (error && !history) return <ErrorState error={error} onRetry={refetch} title="Could not load your dashboard" />
+
+  const { totals, weekly, distribution, recent } = stats
 
   return (
     <div>
       <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold">Dashboard</h1>
-          <p className="mt-2 text-brandMuted">Welcome back, Alex! Here's your fitness progress at a glance.</p>
+          <p className="mt-2 text-brandMuted">Welcome back, {user?.name ?? 'Guest'}! Here's your fitness progress at a glance.</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link to="/workout" className="rounded-lg bg-brandAccent px-4 py-3 text-center text-sm font-bold text-brandBg hover:opacity-90">Start Workout</Link>
@@ -52,7 +70,7 @@ export default function Dashboard() {
           <h2 id="recent-heading" className="text-lg font-bold">Recent Workouts</h2>
           <Link to="/history" className="text-sm font-semibold text-brandAccent hover:underline">View History &rarr;</Link>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[620px] text-left text-sm">
             <thead>
               <tr className="bg-brandBg text-brandMuted">
@@ -63,6 +81,9 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-700">
+              {recent.length === 0 && (
+                <tr><td colSpan={4} className="px-4 py-8 text-center text-brandMuted">No workouts logged yet.</td></tr>
+              )}
               {recent.map((w) => (
                 <tr key={w.id}>
                   <td className="px-4 py-4 text-brandMuted">{fmt(w.date)}</td>
