@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import useLocalStorage from '../hooks/useLocalStorage'
+import useFetch from '../hooks/useFetch'
+import { routineService } from '../services/routineService'
+import { useToast } from '../context/ToastContext'
+import { ErrorState, PageSkeleton } from '../components/ui/Feedback'
 import Button from '../components/ui/Button'
 import Modal from '../components/ui/Modal'
 import StatCard from '../components/dashboard/StatCard'
@@ -8,8 +12,10 @@ import { KEYS } from '../utils/storageKeys'
 
 export default function MyRoutines() {
   const navigate = useNavigate()
-  const [routines, setRoutines] = useLocalStorage(KEYS.routines, [])
-  const [, setActive] = useLocalStorage(KEYS.activeRoutine, null)
+  const { data, loading, error, refetch, mutate } = useFetch((o) => routineService.list(o))
+  const routines = data ?? []
+  const toast = useToast()
+  const [active, setActive] = useLocalStorage(KEYS.activeRoutine, null)
   const [toDelete, setToDelete] = useState(null)
 
   const totalDays = routines.reduce((s, r) => s + Number(r.days || 0), 0)
@@ -20,10 +26,21 @@ export default function MyRoutines() {
     navigate('/workout')
   }
 
-  const confirmDelete = () => {
-    setRoutines(routines.filter((r) => r.id !== toDelete.id))
+  // Optimistic delete with rollback if the request fails.
+  const confirmDelete = async () => {
+    const target = toDelete
     setToDelete(null)
+    try {
+      await mutate((list) => list.filter((r) => r.id !== target.id), () => routineService.remove(target.id))
+      if (active?.id === target.id) setActive(null)
+      toast.success(`"${target.name}" deleted.`)
+    } catch (err) {
+      toast.error(`Could not delete the routine: ${err.message}`)
+    }
   }
+
+  if (loading && !data) return <PageSkeleton cards={3} />
+  if (error && !data) return <ErrorState error={error} onRetry={refetch} title="Could not load your routines" />
 
   return (
     <div>

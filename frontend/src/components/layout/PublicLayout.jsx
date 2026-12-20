@@ -1,6 +1,9 @@
 import { Outlet, Link, NavLink } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
+import ThemeToggle from '../ui/ThemeToggle'
 
 export default function PublicLayout() {
+  const { user } = useAuth()
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded focus:bg-white focus:p-2 focus:text-black">
@@ -14,10 +17,19 @@ export default function PublicLayout() {
           </Link>
           <div className="flex items-center gap-3">
             <NavLink to="/dashboard" className="hidden px-3 py-2 text-sm text-slate-300 hover:text-cyan-300 sm:block">Dashboard</NavLink>
-            <NavLink to="/login" className="px-3 py-2 text-sm font-semibold text-slate-200 hover:text-cyan-300">Log in</NavLink>
-            <Link to="/register" className="rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-300">
-              Get Started
-            </Link>
+            <ThemeToggle />
+            {user ? (
+              <Link to="/dashboard" className="rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-300">
+                Open App
+              </Link>
+            ) : (
+              <>
+                <NavLink to="/login" className="px-3 py-2 text-sm font-semibold text-slate-200 hover:text-cyan-300">Log in</NavLink>
+                <Link to="/register" className="rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-300">
+                  Get Started
+                </Link>
+              </>
+            )}
           </div>
         </nav>
       </header>

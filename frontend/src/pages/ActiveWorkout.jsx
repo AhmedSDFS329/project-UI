@@ -5,7 +5,10 @@ import ExerciseOrderList from '../components/workout/ExerciseOrderList';
 import RestTimer from '../components/workout/RestTimer';
 import FinishSummary from '../components/workout/FinishSummary';
 import useLocalStorage from '../hooks/useLocalStorage';
-import useHistory from '../hooks/useHistory';
+import useFetch from '../hooks/useFetch';
+import { historyService } from '../services/historyService';
+import { exerciseService } from '../services/exerciseService';
+import { useToast } from '../context/ToastContext';
 import { CALORIES_PER_MINUTE } from '../utils/stats';
 
 const DEFAULT_ROUTINE = {
@@ -17,9 +20,9 @@ const DEFAULT_ROUTINE = {
   duration: '30 min',
   exercises: [
     { name: 'Push-Ups', sets: 3, reps: '12', rest: 45 },
-    { name: 'Squats', sets: 3, reps: '15', rest: 60 },
-    { name: 'Dumbbell Rows', sets: 3, reps: '12', rest: 45 },
-    { name: 'Plank', sets: 3, reps: '45 sec', rest: 45 },
+    { name: 'Bodyweight Squats', sets: 3, reps: '15', rest: 60 },
+    { name: 'Single-Arm Dumbbell Row', sets: 3, reps: '12', rest: 45 },
+    { name: 'Forearm Plank', sets: 3, reps: '45 sec', rest: 45 },
   ],
 };
 
@@ -31,7 +34,9 @@ function formatTime(totalSeconds) {
 
 export default function ActiveWorkout() {
   const [storedRoutine] = useLocalStorage('fittrack-active-routine', null);
-  const { addWorkout } = useHistory();
+  const toast = useToast();
+  const { data: libraryData } = useFetch((o) => exerciseService.list(o));
+  const library = libraryData ?? [];
 
   const rawRoutine =
     storedRoutine && storedRoutine.exercises?.length > 0 ? storedRoutine : DEFAULT_ROUTINE;
@@ -48,28 +53,42 @@ export default function ActiveWorkout() {
 
   const exercises = routine.exercises;
 
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [setsByExercise, setSetsByExercise] = useState({});
-  const [completedIndices, setCompletedIndices] = useState([]);
-  const [totalSetsDone, setTotalSetsDone] = useState(0);
-  const [isResting, setIsResting] = useState(false);
+  // The session is saved so leaving the page does not lose progress.
+  // It is tied to the routine, so starting a different one begins fresh.
+  const routineKey = JSON.stringify([routine.id, exercises]);
+  const freshSession = {
+    routineKey,
+    elapsedSeconds: 0,
+    currentIndex: 0,
+    setsByExercise: {},
+    completedIndices: [],
+    totalSetsDone: 0,
+  };
+  const [saved, setSaved] = useLocalStorage('fittrack-session-progress', freshSession);
+  const session = saved?.routineKey === routineKey ? saved : freshSession;
+  const { elapsedSeconds, currentIndex, setsByExercise, completedIndices, totalSetsDone } = session;
 
+  const updateSession = (changes) =>
+    setSaved((prev) => {
+      const base = prev?.routineKey === routineKey ? prev : freshSession;
+      return { ...base, ...(typeof changes === 'function' ? changes(base) : changes) };
+    });
+
+  const [isResting, setIsResting] = useState(false);
   const [showFinishModal, setShowFinishModal] = useState(false);
   const [showResetModal, setShowResetModal] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [saveError, setSaveError] = useState('');
   const [summaryData, setSummaryData] = useState(null);
 
   useEffect(() => {
     if (summaryData) return;
 
     const id = setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
+      updateSession((s) => ({ elapsedSeconds: s.elapsedSeconds + 1 }));
     }, 1000);
 
     return () => clearInterval(id);
-  }, [summaryData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [summaryData, routineKey]);
 
   const currentExercise = exercises[currentIndex];
   const isCurrentExerciseDone = completedIndices.includes(currentIndex);
@@ -78,30 +97,39 @@ export default function ActiveWorkout() {
   const progressPercent = Math.round((completedIndices.length / exercises.length) * 100);
 
   const handleSelectExercise = (idx) => {
-    setCurrentIndex(idx);
+    updateSession({ currentIndex: idx });
     setIsResting(false);
   };
 
   const handleCompleteSet = () => {
     if (isCurrentExerciseDone) return;
 
-    setTotalSetsDone((prev) => prev + 1);
+    const changes = { totalSetsDone: totalSetsDone + 1 };
 
     if (currentSet < targetSets) {
-      setSetsByExercise((prev) => ({ ...prev, [currentIndex]: currentSet + 1 }));
+      changes.setsByExercise = { ...setsByExercise, [currentIndex]: currentSet + 1 };
       setIsResting(true);
     } else {
-      setCompletedIndices((prev) => [...prev, currentIndex]);
+      changes.completedIndices = [...completedIndices, currentIndex];
       setIsResting(false);
       if (currentIndex < exercises.length - 1) {
-        setCurrentIndex((prev) => prev + 1);
+        changes.currentIndex = currentIndex + 1;
       }
     }
+    updateSession(changes);
+  };
+
+  // Most common exercise type in the routine (used by the history filter).
+  const getRoutineType = () => {
+    const counts = {};
+    exercises.forEach((ex) => {
+      const type = library.find((item) => item.name === ex.name)?.type || 'strength';
+      counts[type] = (counts[type] || 0) + 1;
+    });
+    return Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
   };
 
   const handleConfirmFinish = async () => {
-    if (isSaving) return;
-
     const minutes = Math.max(1, Math.round(elapsedSeconds / 60));
     const calories = minutes * CALORIES_PER_MINUTE;
 
@@ -112,35 +140,29 @@ export default function ActiveWorkout() {
       durationSeconds: elapsedSeconds,
       exercises: exercises.length,
       completedExercises: completedIndices.length,
-      type: 'strength',
+      type: getRoutineType(),
     };
 
     try {
-      setIsSaving(true);
-      setSaveError('');
-      await addWorkout(record);
-      setShowFinishModal(false);
-      setSummaryData({
-        durationFormatted: formatTime(elapsedSeconds),
-        setsCompleted: totalSetsDone,
-        calories,
-      });
+      await historyService.create(record);
     } catch (err) {
-      setSaveError(err?.message || 'Failed to save workout. Your session is still active.');
-    } finally {
-      setIsSaving(false);
+      setShowFinishModal(false);
+      toast.error(`Could not save the workout: ${err.message}. Your progress is kept, please try again.`);
+      return;
     }
+    setSaved(null);
+    toast.success('Workout saved to your history.');
+    setShowFinishModal(false);
+    setSummaryData({
+      durationFormatted: formatTime(elapsedSeconds),
+      setsCompleted: totalSetsDone,
+      calories,
+    });
   };
 
   const handleConfirmReset = () => {
-    setElapsedSeconds(0);
-    setCurrentIndex(0);
-    setSetsByExercise({});
-    setCompletedIndices([]);
-    setTotalSetsDone(0);
+    setSaved(freshSession);
     setIsResting(false);
-    setSaveError('');
-    setSummaryData(null);
     setShowResetModal(false);
   };
 
@@ -221,13 +243,15 @@ export default function ActiveWorkout() {
           <div className="pt-2">
             <Button
               variant="primary"
-              disabled={isCurrentExerciseDone}
+              disabled={isCurrentExerciseDone || isResting}
               onClick={handleCompleteSet}
               className="w-full py-3 text-base"
             >
               {isCurrentExerciseDone
                 ? 'Exercise Completed'
-                : currentSet < targetSets
+                : isResting
+                  ? 'Resting...'
+                  : currentSet < targetSets
                   ? 'Complete Set'
                   : 'Complete Exercise'}
             </Button>
@@ -261,10 +285,7 @@ export default function ActiveWorkout() {
 
           <Button
             variant="primary"
-            onClick={() => {
-              setSaveError('');
-              setShowFinishModal(true);
-            }}
+            onClick={() => setShowFinishModal(true)}
             className="w-full py-3"
           >
             Finish Workout
@@ -275,30 +296,17 @@ export default function ActiveWorkout() {
       <Modal
         open={showFinishModal}
         title="Finish Workout"
-        busy={isSaving}
-        onClose={() => {
-          if (!isSaving) setShowFinishModal(false);
-        }}
+        onClose={() => setShowFinishModal(false)}
         onConfirm={handleConfirmFinish}
         confirmLabel="Finish & Save"
         cancelLabel="Keep Training"
       >
-        <div className="space-y-3">
-          {saveError && (
-            <p
-              role="alert"
-              className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-400"
-            >
-              {saveError}
-            </p>
-          )}
-          <p className="text-sm text-brandMuted">
-            You completed <strong className="text-white">{completedIndices.length}</strong> of{' '}
-            <strong className="text-white">{exercises.length}</strong> exercises in{' '}
-            <strong className="text-white">{formatTime(elapsedSeconds)}</strong>. Save this workout
-            to your history?
-          </p>
-        </div>
+        <p className="text-sm text-brandMuted">
+          You completed <strong className="text-white">{completedIndices.length}</strong> of{' '}
+          <strong className="text-white">{exercises.length}</strong> exercises in{' '}
+          <strong className="text-white">{formatTime(elapsedSeconds)}</strong>. Save this workout to
+          your history?
+        </p>
       </Modal>
 
       <Modal
