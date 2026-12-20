@@ -1,13 +1,17 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import AuthShell from '../components/auth/AuthShell'
 import Input from '../components/ui/Input'
 import Button from '../components/ui/Button'
 import { required, isEmail, minLength, passwordsMatch } from '../utils/validators'
-import { registerUser, loginUser } from '../utils/auth'
+import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
 
 export default function Register() {
   const navigate = useNavigate()
+  const { user, register } = useAuth()
+  const toast = useToast()
+  const [submitting, setSubmitting] = useState(false)
   const [values, setValues] = useState({ name: '', email: '', password: '', confirm: '', terms: false })
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
@@ -25,21 +29,26 @@ export default function Register() {
     terms: values.terms ? '' : 'You must accept the terms to continue.',
   })
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setFormError('')
     const found = validate()
     setErrors(found)
     if (Object.values(found).some(Boolean)) return
 
-    const result = registerUser(values)
-    if (!result.ok) {
-      setFormError(result.error)
-      return
+    setSubmitting(true)
+    try {
+      const created = await register(values)
+      toast.success(`Account created. Welcome, ${created.name}!`)
+      navigate('/dashboard', { replace: true })
+    } catch (err) {
+      setFormError(err.message)
+    } finally {
+      setSubmitting(false)
     }
-    loginUser(values)
-    navigate('/dashboard')
   }
+
+  if (user) return <Navigate to="/dashboard" replace />
 
   return (
     <AuthShell
@@ -82,7 +91,9 @@ export default function Register() {
           </p>
         )}
 
-        <Button type="submit" className="w-full py-3">Create account</Button>
+        <Button type="submit" className="w-full py-3" disabled={submitting}>
+          {submitting ? 'Creating account...' : 'Create account'}
+        </Button>
       </form>
 
       <p className="mt-6 text-center text-sm text-slate-400">

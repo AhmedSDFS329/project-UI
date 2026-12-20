@@ -1,0 +1,7 @@
+[
+  { "id": 1, "name": "Upper Body Strength", "date": "2026-12-04T18:00:00.000Z", "durationSeconds": 3120, "exercises": 5, "completedExercises": 5, "type": "strength" },
+  { "id": 2, "name": "Lower Body Workout", "date": "2026-12-03T18:00:00.000Z", "durationSeconds": 3000, "exercises": 5, "completedExercises": 5, "type": "strength" },
+  { "id": 3, "name": "Cardio Conditioning", "date": "2026-12-02T18:00:00.000Z", "durationSeconds": 2100, "exercises": 4, "completedExercises": 4, "type": "cardio" },  { "id": 4, "name": "Mobility Flow", "date": "2026-12-01T18:00:00.000Z", "durationSeconds": 1500, "exercises": 6, "completedExercises": 5, "type": "flexibility" },
+  { "id": 5, "name": "Full Body Workout", "date": "2026-11-30T18:00:00.000Z", "durationSeconds": 2700, "exercises": 4, "completedExercises": 4, "type": "strength" },
+  { "id": 6, "name": "Upper Body Strength", "date": "2026-11-28T18:00:00.000Z", "durationSeconds": 3300, "exercises": 5, "completedExercises": 5, "type": "strength" }
+]
