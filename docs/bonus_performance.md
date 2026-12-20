@@ -1,8 +1,8 @@
 # Bonus Track 1: Performance and Code Splitting
 
-**FitTrack · SW 302 · measured on 19 Dec 2026 with `npm run build` and Vitest**
+**FitTrack · SW 302 · measured on 19–20 Dec 2026 with `npm run build`, Vitest and Lighthouse**
 
-This report compares the application before and after the optimisation. The numbers come from the real build output and from an automated render-count test (`tests/renderCount.test.jsx`). A React DevTools Profiler or Lighthouse screenshot was **not** produced; the evidence below is the build report and the render-count test.
+This report compares the application before and after the optimisation. The numbers come from the real build output and from an automated render-count test (`tests/renderCount.test.jsx`). The evidence is the build report, the render-count test and two Lighthouse runs on the deployed site. A React DevTools Profiler screenshot was **not** produced.
 
 ## 1. Route-based code splitting (`React.lazy` + `<Suspense>`)
 
@@ -48,3 +48,20 @@ That is **83 % fewer renders**. Reproduce with:
 cd frontend
 npx vitest run renderCount --reporter=verbose
 ```
+
+## 3. Lighthouse on the deployed site
+
+Lighthouse (Chrome DevTools, Navigation mode, device emulation at 400 px width, Incognito window) was run on the live Dashboard page `https://project-ui-dusky.vercel.app/dashboard` after logging in with the demo account. It was run twice on the same page; the scores vary slightly between runs, so both are reported.
+
+| Category | Run 1 (10:21 PM) | Run 2 (10:25 PM) |
+|---|---|---|
+| Performance | 95 | 100 |
+| Accessibility | 100 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 82 | 82 |
+
+![Lighthouse run 1 on the live Dashboard (Performance 95)](screenshots/16-lighthouse-dashboard-run1.png)
+
+![Lighthouse run 2 on the live Dashboard (Performance 100)](screenshots/17-lighthouse-dashboard-run2.png)
+
+Only the Dashboard page was measured. SEO is lower because the app is a login-protected single-page app with no search-engine optimisation work.

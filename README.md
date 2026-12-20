@@ -2,6 +2,9 @@
 
 A responsive React Single Page Application (SPA) built with Vite, React Router, Recharts and Tailwind CSS v4 (installed locally, no CDN). Users can explore exercises, build workout routines, run live workout sessions and track their history.
 
+**Live demo:** https://project-ui-dusky.vercel.app  
+**Demo login:** `demo@fittrack.com` / `Demo1234`
+
 ## Bonus Features Implemented
 
 | Track | Feature | Where it lives | How to test it (TAs) |
@@ -9,7 +12,7 @@ A responsive React Single Page Application (SPA) built with Vite, React Router, 
 | **1. Performance & code splitting** | `React.lazy` + `<Suspense>` on every route, `useMemo` / `useCallback` / `React.memo` on the library and dashboard | `frontend/src/App.jsx`, `pages/ExerciseLibrary.jsx`, `pages/Dashboard.jsx`, `components/exercises/ExerciseCard.jsx`, `components/dashboard/*` | Run `npm run build` and look at the many separate `dist/assets/*.js` files; open DevTools > Network and watch a page chunk load when you navigate. Evidence: `docs/bonus_performance.pdf` (bundle 785 kB → 298 kB; renders 48 → 8). Run `npm test` and read the `RENDER_COUNT` lines with `npx vitest run renderCount --reporter=verbose`. |
 | **2. Custom hooks & URL state** | `useDebounce`, `useFetch` (abort + retry + optimistic `mutate`) and `useLocalStorage` hooks with JSDoc; `useSearchParams` on the Exercise Library | `frontend/src/hooks/*`, `pages/ExerciseLibrary.jsx`, `components/exercises/SearchBar.jsx` | Open `/exercises`, type in the search box, change a filter, sort or page: the address bar updates (`?q=...&muscle=...&page=2`). Copy the URL into a new tab or refresh: the same view appears. |
 | **3. Rich interactive UX** | Drag-and-drop (mouse, touch **and keyboard**) ordering with `@dnd-kit`, optimistic CRUD with rollback + error toast, Light/Dark theme (Context + `localStorage`), keyboard shortcuts (`Ctrl/Cmd + K` quick search, `Esc` closes dialogs) | `components/routines/SortableExerciseList.jsx`, `pages/RoutineBuilder.jsx`, `hooks/useFetch.js`, `context/ThemeContext.jsx`, `components/ui/CommandPalette.jsx`, `components/ui/Modal.jsx` | (a) `/routines/new`: add 3 exercises, drag the ⠿ handle, or focus it and press Space, ↑/↓, Space. (b) Tick **Simulate network failure** in the sidebar, then delete a workout on `/history`: the row disappears, comes back, and an error toast appears. (c) Click the Light/Dark button, refresh: the theme stays. (d) Press `Ctrl+K`, type a name, press Enter. |
-| **4. Automated tests & CI/CD** | 21 tests in 7 files (Vitest + React Testing Library), GitHub Actions workflow that runs build + tests | `tests/*.test.js(x)`, `frontend/vitest.config.js`, `.github/workflows/ci.yml`, `deployment/README.md` | `cd frontend && npm test`. Evidence: `docs/bonus_testing.pdf`. Live URL: see `deployment/README.md` (**to be filled in after deploying**). |
+| **4. Automated tests & CI/CD** | 21 tests in 7 files (Vitest + React Testing Library), GitHub Actions workflow that runs build + tests | `tests/*.test.js(x)`, `frontend/vitest.config.js`, `.github/workflows/ci.yml`, `deployment/README.md` | `cd frontend && npm test`. Evidence: `docs/bonus_testing.pdf`. Live URL: see `deployment/README.md` (https://project-ui-dusky.vercel.app). |
 
 ## Team Members
 - **Ahmed Osama** — Dashboard, Analytics Charts, Exercise Details, Workout History
