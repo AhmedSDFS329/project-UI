@@ -1,35 +1,40 @@
 import { useState } from 'react'
-import useLocalStorage from '../../hooks/useLocalStorage'
+import { Link } from 'react-router-dom'
+import useFetch from '../../hooks/useFetch'
+import { routineService } from '../../services/routineService'
+import { useToast } from '../../context/ToastContext'
 import Button from '../ui/Button'
 
 const selectClass =
   'w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-white focus:border-brandAccent focus:outline-none'
 
 export default function AddToRoutineForm({ exerciseName }) {
-  const [routines, setRoutines] = useLocalStorage('fittrack-routines', [])
+  const { data, loading, error, refetch } = useFetch((o) => routineService.list(o))
+  const routines = data ?? []
+  const toast = useToast()
   const [routineId, setRoutineId] = useState('')
   const [sets, setSets] = useState(3)
   const [reps, setReps] = useState(10)
   const [rest, setRest] = useState(60)
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  const [fieldError, setFieldError] = useState('')
+  const [saving, setSaving] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    setMessage('')
     if (!routineId) {
-      setError('Please select a routine first.')
+      setFieldError('Please select a routine first.')
       return
     }
-    setError('')
-    setRoutines(
-      routines.map((r) =>
-        String(r.id) === routineId
-          ? { ...r, exercises: [...(r.exercises || []), { name: exerciseName, sets, reps, rest }] }
-          : r
-      )
-    )
-    setMessage(`${exerciseName} added to your routine.`)
+    setFieldError('')
+    setSaving(true)
+    try {
+      await routineService.addExercise(routineId, { name: exerciseName, sets, reps, rest })
+      toast.success(`${exerciseName} added to your routine.`)
+    } catch (err) {
+      toast.error(`Could not add the exercise: ${err.message}`)
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -39,19 +44,27 @@ export default function AddToRoutineForm({ exerciseName }) {
         Choose your sets and repetitions before building your workout.
       </p>
 
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-red-400">
+          Could not load your routines. <button type="button" onClick={refetch} className="underline">Retry</button>
+        </p>
+      )}
+
       <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
         <div>
           <label htmlFor="routine" className="mb-2 block text-sm font-medium">Select Routine</label>
-          <select id="routine" value={routineId} onChange={(e) => setRoutineId(e.target.value)}
-            aria-invalid={!!error} aria-describedby={error ? 'routine-error' : undefined} className={selectClass}>
-            <option value="">Choose a routine...</option>
+          <select id="routine" value={routineId} onChange={(e) => setRoutineId(e.target.value)} disabled={loading}
+            aria-invalid={!!fieldError} aria-describedby={fieldError ? 'routine-error' : undefined} className={selectClass}>
+            <option value="">{loading ? 'Loading routines...' : 'Choose a routine...'}</option>
             {routines.map((r) => (
               <option key={r.id} value={r.id}>{r.name}</option>
             ))}
           </select>
-          {error && <p id="routine-error" role="alert" className="mt-1 text-sm text-red-400">{error}</p>}
-          {routines.length === 0 && (
-            <p className="mt-1 text-xs text-brandMuted">No routines yet. Create one in the Routine Builder first.</p>
+          {fieldError && <p id="routine-error" role="alert" className="mt-1 text-sm text-red-400">{fieldError}</p>}
+          {!loading && !error && routines.length === 0 && (
+            <p className="mt-1 text-xs text-brandMuted">
+              No routines yet. <Link to="/routines/new" className="text-brandAccent underline">Create one in the Routine Builder</Link> first.
+            </p>
           )}
         </div>
 
@@ -90,8 +103,7 @@ export default function AddToRoutineForm({ exerciseName }) {
           </div>
         </div>
 
-        <Button type="submit" className="w-full">Add to Routine</Button>
-        <p role="status" aria-live="polite" className="text-sm text-brandSuccess">{message}</p>
+        <Button type="submit" className="w-full" disabled={saving}>{saving ? 'Adding...' : 'Add to Routine'}</Button>
       </form>
     </aside>
   )

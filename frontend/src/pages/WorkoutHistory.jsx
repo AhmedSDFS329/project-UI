@@ -1,6 +1,9 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import useHistory from '../hooks/useHistory'
+import useFetch from '../hooks/useFetch'
+import { historyService } from '../services/historyService'
+import { useToast } from '../context/ToastContext'
+import { ErrorState, PageSkeleton } from '../components/ui/Feedback'
 import Button from '../components/ui/Button'
 import Modal from '../components/ui/Modal'
 import StatCard from '../components/dashboard/StatCard'
@@ -12,21 +15,34 @@ const fmt = (d) =>
   new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
 export default function WorkoutHistory() {
-  const [history, setHistory] = useHistory()
+  const { data, loading, error, refetch, mutate } = useFetch((o) => historyService.list(o))
+  const toast = useToast()
   const [filter, setFilter] = useState('all')
   const [toDelete, setToDelete] = useState(null)
 
-  const totals = getTotals(history)
+  const history = useMemo(() => data ?? [], [data])
+  const totals = useMemo(() => getTotals(history), [history])
+  const weekly = useMemo(() => getWeeklyMinutes(history), [history])
   const planned = history.reduce((s, w) => s + Number(w.exercises || 0), 0)
   const done = history.reduce((s, w) => s + Number(w.completedExercises ?? w.exercises ?? 0), 0)
   const completion = planned ? Math.round((done / planned) * 100) : 0
 
   const filtered = history.filter((w) => filter === 'all' || (w.type || 'strength') === filter)
 
-  const confirmDelete = () => {
-    setHistory(history.filter((w) => w.id !== toDelete.id))
+  // Optimistic delete: the row disappears at once and comes back if the request fails.
+  const confirmDelete = async () => {
+    const target = toDelete
     setToDelete(null)
+    try {
+      await mutate((list) => list.filter((w) => w.id !== target.id), () => historyService.remove(target.id))
+      toast.success('Workout deleted.')
+    } catch (err) {
+      toast.error(`Could not delete the workout: ${err.message}`)
+    }
   }
+
+  if (loading && !data) return <PageSkeleton />
+  if (error && !data) return <ErrorState error={error} onRetry={refetch} title="Could not load your history" />
 
   return (
     <div>
@@ -53,7 +69,7 @@ export default function WorkoutHistory() {
       <section className="mb-8 rounded-2xl border border-slate-700 bg-brandCard p-5">
         <h2 className="text-lg font-bold">Workout Activity</h2>
         <p className="mb-4 mt-1 text-sm text-brandMuted">Duration by day (last 7 days)</p>
-        <WeeklyBarChart data={getWeeklyMinutes(history)} />
+        <WeeklyBarChart data={weekly} />
       </section>
 
       <section className="rounded-2xl border border-slate-700 bg-brandCard p-5">
@@ -97,7 +113,7 @@ export default function WorkoutHistory() {
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
                 <tr className="bg-brandBg text-brandMuted">

@@ -1,8 +1,9 @@
+import { memo } from 'react'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts'
 
 const COLORS = ['#00b0c8', '#64748b', '#94a3b8', '#334155']
 
-export default function TypeDonut({ data, total }) {
+function TypeDonut({ data, total }) {
   return (
     <div>
       <div className="relative mx-auto h-44 w-44" role="img" aria-label="Workout distribution by type">
@@ -33,3 +34,4 @@ export default function TypeDonut({ data, total }) {
     </div>
   )
 }
+export default memo(TypeDonut)
